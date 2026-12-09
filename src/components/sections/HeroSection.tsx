@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 import {
   AnimatedCounter,
@@ -94,11 +94,6 @@ export function HeroSection() {
             />
           </div>
 
-          <div className="flex max-w-3xl items-center gap-3 rounded-full border border-[#D4AF37]/25 bg-[#0D1B30]/55 px-3 py-2.5 text-xs font-semibold leading-6 text-[#F3D06B]/90 backdrop-blur-xl sm:px-4 sm:text-sm">
-            <Sparkles size={16} className="shrink-0 text-[#10B981]" />
-            <span>جمعية نشاطات الهواء الطلق وتبادلات الشباب • دار الشباب العقيد لطفي - تلمسان</span>
-          </div>
-
           <h1 className="mt-7 text-balance text-4xl font-extrabold leading-[1.18] tracking-tight text-[#F8FAFC] sm:text-6xl lg:text-7xl">
             نبدع بمسؤولية،
             <br className="hidden sm:block" />
@@ -106,7 +101,7 @@ export function HeroSection() {
           </h1>
 
           <p className="mt-6 max-w-3xl text-base leading-8 text-slate-300 sm:text-lg sm:leading-9">
-            مساحة إبداعية محلية تنطلق من تلمسان، وتجمع المبدعين في تشبيك وطني يربط الطاقة والشركات والأفكار عبر جميع ولايات الجزائر الـ58.
+            مساحة إبداعية محلية تنطلق من تلمسان، وتجمع المبدعين في تشبيك وطني يربط الطاقة والشركات والأفكار عبر جميع ولايات الجزائر الـ69.
           </p>
 
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">

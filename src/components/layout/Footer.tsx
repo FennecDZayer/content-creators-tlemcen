@@ -36,13 +36,6 @@ export function Footer() {
 					<p className="text-xl font-extrabold text-[#F8FAFC]">
 						نادي صنّاع المحتوى - تلمسان
 					</p>
-					<p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">
-						جمعية نشاطات الهواء الطلق وتبادلات الشباب • دار الشباب العقيد لطفي
-						- قباسة
-					</p>
-					<p className="gold-gradient-text mt-5 text-lg font-extrabold">
-						نبدع بمسؤولية، نؤثر بإيجابية، نصنع التغيير
-					</p>
 				</div>
 
 				<div>

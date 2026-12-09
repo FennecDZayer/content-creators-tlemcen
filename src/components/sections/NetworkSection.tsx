@@ -24,6 +24,7 @@ const wilayas = [
   "31 - وهران", "32 - البيض", "33 - إليزي", "34 - برج بوعريريج", "35 - بومرداس", "36 - الطارف", "37 - تندوف", "38 - تيسمسيلت", "39 - الوادي", "40 - خنشلة",
   "41 - سوق أهراس", "42 - تيبازة", "43 - ميلة", "44 - عين الدفلى", "45 - النعامة", "46 - عين تموشنت", "47 - غرداية", "48 - غليزان", "49 - تيميمون",
   "50 - برج باجي مختار", "51 - أولاد جلال", "52 - بني عباس", "53 - إن صالح", "54 - إن قزام", "55 - تقرت", "56 - جانت", "57 - المغير", "58 - المنيعة",
+  "59 - آفلو", "60 - بريكة", "61 - القنطرة", "62 - بير العاتر", "63 - العريشة", "64 - قصر الشلالة", "65 - عين وسارة", "66 - مسعد", "67 - قصر البخاري", "68 - بوسعادة", "69 - الأبيض سيدي الشيخ",
 ];
 
 const placeholders: Creator[] = [
@@ -71,7 +72,7 @@ export function NetworkSection() {
           <p className="mb-3 text-sm font-bold tracking-[0.2em] text-[#10B981]">المبدعون في كل مكان</p>
           <h2 className="text-3xl font-extrabold text-[#F8FAFC] sm:text-5xl">شبكة صنّاع المحتوى عبر الجزائر</h2>
           <p className="mt-5 max-w-3xl leading-8 text-slate-300">
-            من تلمسان ننسج شبكة تعاون تشارك المواهب، والخبرات، والأفكار عبر جميع ولايات الجزائر الـ58.
+            من تلمسان ننسج شبكة تعاون تشارك المواهب، والخبرات، والأفكار عبر جميع ولايات الجزائر الـ69.
           </p>
         </ScrollReveal>
 
@@ -90,7 +91,7 @@ export function NetworkSection() {
             onChange={(event) => setWilaya(event.target.value)}
             className="h-12 rounded-2xl border border-transparent bg-[#071120]/60 px-4 text-sm text-[#F8FAFC] outline-none transition focus:border-[#D4AF37]/35"
           >
-            <option value="الكل">كل الولايات الـ58</option>
+            <option value="الكل">كل الولايات الـ69</option>
             {wilayas.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </div>
