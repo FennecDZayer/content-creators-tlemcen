@@ -1,0 +1,230 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { CheckCircle2, LoaderCircle, Send, TriangleAlert } from "lucide-react";
+import { createClient } from "@supabase/supabase-js";
+import { GlowCard, ScrollReveal } from "@/components/ui/MotionPrimitives";
+
+const requestTypes = [
+  { value: "join_club", label: "الانضمام للنادي" },
+  { value: "national_network", label: "التسجيل في الشبكة الوطنية" },
+  { value: "production_service", label: "طلب خدمة إنتاج أو تعاون إعلامي" },
+  { value: "initiative", label: "اقتراح مبادرة مشتركة" },
+];
+
+const wilayas = [
+  "01 - أدرار", "02 - الشلف", "03 - الأغواط", "04 - أم البواقي", "05 - باتنة", "06 - بجاية", "07 - بسكرة", "08 - بشار", "09 - البليدة", "10 - البويرة",
+  "11 - تامنغست", "12 - تبسة", "13 - تلمسان", "14 - تيارت", "15 - تيزي وزو", "16 - الجزائر", "17 - الجلفة", "18 - جيجل", "19 - سطيف", "20 - سعيدة",
+  "21 - سكيكدة", "22 - سيدي بلعباس", "23 - عنابة", "24 - قالمة", "25 - قسنطينة", "26 - المدية", "27 - مستغانم", "28 - المسيلة", "29 - معسكر", "30 - ورقلة",
+  "31 - وهران", "32 - البيض", "33 - إليزي", "34 - برج بوعريريج", "35 - بومرداس", "36 - الطارف", "37 - تندوف", "38 - تيسمسيلت", "39 - الوادي", "40 - خنشلة",
+  "41 - سوق أهراس", "42 - تيبازة", "43 - ميلة", "44 - عين الدفلى", "45 - النعامة", "46 - عين تموشنت", "47 - غرداية", "48 - غليزان", "49 - تيميمون",
+  "50 - برج باجي مختار", "51 - أولاد جلال", "52 - بني عباس", "53 - إن صالح", "54 - إن قزام", "55 - تقرت", "56 - جانت", "57 - المغير", "58 - المنيعة",
+];
+
+const specialties = [
+  "تصوير ومونتاج",
+  "صناعة فيديو",
+  "بودكاست",
+  "تصميم",
+  "كتابة محتوى",
+  "إدارة منصات",
+  "مجال آخر",
+];
+
+export function PortalSection() {
+  const [requestType, setRequestType] = useState("join_club");
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFeedback(null);
+
+    const form = new FormData(event.currentTarget);
+    const honeypot = String(form.get("website_confirm") || "").trim();
+    if (honeypot) {
+      setFeedback({
+        type: "success",
+        message: "تم استلام طلبك بنجاح. سيتواصل معك فريق نادي صنّاع المحتوى قريباً.",
+      });
+      event.currentTarget.reset();
+      return;
+    }
+
+    const cooldownKey = "portal_submission_cooldown";
+    const lastSubmission = Number(window.localStorage.getItem(cooldownKey) || "0");
+    const remainingSeconds = Math.ceil((lastSubmission + 60_000 - Date.now()) / 1000);
+    if (remainingSeconds > 0) {
+      setFeedback({
+        type: "error",
+        message: `يرجى الانتظار ${remainingSeconds} ثانية قبل إرسال طلب آخر.`,
+      });
+      return;
+    }
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseAnonKey) {
+      setFeedback({
+        type: "error",
+        message: "تعذر إرسال الطلب حالياً لأن إعدادات Supabase غير متوفرة. يرجى المحاولة لاحقاً.",
+      });
+      return;
+    }
+
+    const payload = {
+      full_name: String(form.get("full_name") || "").trim().slice(0, 120),
+      wilaya: String(form.get("wilaya") || "").trim().slice(0, 100),
+      specialty: String(form.get("specialty") || "").trim().slice(0, 120),
+      contact_info: String(form.get("contact_info") || "").trim().slice(0, 200),
+      portfolio_url: String(form.get("portfolio_url") || "").trim().slice(0, 500) || null,
+      notes: String(form.get("notes") || "").trim().slice(0, 2000) || null,
+      request_type: requestType,
+      status: "pending",
+    };
+
+    if (!payload.full_name || !payload.wilaya || !payload.specialty || !payload.contact_info) {
+      setFeedback({ type: "error", message: "يرجى إكمال الحقول المطلوبة قبل إرسال الطلب." });
+      return;
+    }
+
+    if (payload.portfolio_url && !/^https?:\/\//i.test(payload.portfolio_url)) {
+      setFeedback({ type: "error", message: "يجب أن يبدأ رابط الأعمال بـ http:// أو https://." });
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const supabase = createClient(supabaseUrl, supabaseAnonKey);
+      const { error } = await supabase.from("submissions").insert(payload);
+
+      if (error) throw error;
+
+      setFeedback({
+        type: "success",
+        message: "تم استلام طلبك بنجاح. سيتواصل معك فريق نادي صنّاع المحتوى قريباً.",
+      });
+      event.currentTarget.reset();
+      window.localStorage.setItem(cooldownKey, Date.now().toString());
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "تعذر إرسال الطلب الآن. يرجى مراجعة البيانات والمحاولة مرة أخرى.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const inputClass = "h-12 w-full rounded-xl border border-[#D4AF37]/15 bg-[#071120]/55 px-4 text-sm text-[#F8FAFC] outline-none transition placeholder:text-slate-500 focus:border-[#D4AF37]/55 focus:ring-2 focus:ring-[#D4AF37]/10";
+
+  return (
+    <section id="portal" className="relative scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
+      <div className="mx-auto max-w-7xl">
+        <ScrollReveal>
+          <p className="mb-3 text-sm font-bold tracking-[0.2em] text-[#10B981]">نبدأ معاً</p>
+          <h2 className="text-3xl font-extrabold text-[#F8FAFC] sm:text-5xl">بوابة التسجيل والتعاون والمبادرات</h2>
+        </ScrollReveal>
+
+        <ScrollReveal className="mt-9">
+          <GlowCard className="p-4 sm:p-6 lg:p-8">
+            <div className="relative z-10">
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label="نوع الطلب">
+                {requestTypes.map((type) => (
+                  <button
+                    key={type.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={requestType === type.value}
+                    onClick={() => setRequestType(type.value)}
+                    className="relative min-h-11 flex-1 basis-[220px] rounded-xl px-3 py-3 text-xs font-bold sm:text-sm"
+                  >
+                    {requestType === type.value ? (
+                      <motion.span
+                        layoutId="portal-request-pill"
+                        className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#F3D06B] to-[#D4AF37]"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    ) : null}
+                    <span className={`relative z-10 ${requestType === type.value ? "text-[#071120]" : "text-slate-300"}`}>
+                      {type.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <form onSubmit={handleSubmit} className="mt-7 grid gap-5 md:grid-cols-2">
+                <label className="grid gap-2 text-sm font-semibold text-slate-200">
+                  الاسم الكامل <span className="text-[#F3D06B]">*</span>
+                  <input name="full_name" required className={inputClass} placeholder="اكتب اسمك الكامل" />
+                </label>
+
+                <label className="grid gap-2 text-sm font-semibold text-slate-200">
+                  الولاية <span className="text-[#F3D06B]">*</span>
+                  <select name="wilaya" required defaultValue="" className={inputClass}>
+                    <option value="" disabled>اختر ولايتك</option>
+                    {wilayas.map((wilaya) => <option key={wilaya}>{wilaya}</option>)}
+                  </select>
+                </label>
+
+                <label className="grid gap-2 text-sm font-semibold text-slate-200">
+                  التخصص / المجال <span className="text-[#F3D06B]">*</span>
+                  <select name="specialty" required defaultValue="" className={inputClass}>
+                    <option value="" disabled>اختر تخصصك</option>
+                    {specialties.map((specialty) => <option key={specialty}>{specialty}</option>)}
+                  </select>
+                </label>
+
+                <label className="grid gap-2 text-sm font-semibold text-slate-200">
+                  وسيلة التواصل <span className="text-[#F3D06B]">*</span>
+                  <input name="contact_info" required className={inputClass} placeholder="البريد أو الهاتف أو حساب التواصل" maxLength={200} />
+                </label>
+
+                <label className="grid gap-2 text-sm font-semibold text-slate-200 md:col-span-2">
+                  رابط الأعمال أو الحساب
+                  <input name="portfolio_url" type="url" className={inputClass} placeholder="https://" />
+                </label>
+
+                <label className="grid gap-2 text-sm font-semibold text-slate-200 md:col-span-2">
+                  نبذة مختصرة أو تفاصيل الطلب / المبادرة
+                  <textarea name="notes" rows={5} className="resize-y rounded-xl border border-[#D4AF37]/15 bg-[#071120]/55 px-4 py-3 text-sm text-[#F8FAFC] outline-none transition placeholder:text-slate-500 focus:border-[#D4AF37]/55 focus:ring-2 focus:ring-[#D4AF37]/10" placeholder="شاركنا فكرة مختصرة ومعلومات مفيدة..." />
+                </label>
+
+                <div className="md:col-span-2">
+                  <motion.button
+                    type="submit"
+                    disabled={submitting}
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="gold-btn min-h-12 w-full cursor-pointer gap-2 border-0 disabled:cursor-not-allowed disabled:opacity-70"
+                  >
+                    {submitting ? <LoaderCircle className="animate-spin" size={18} /> : <Send size={18} />}
+                    {submitting ? "جارٍ الإرسال..." : "إرسال الطلب"}
+                  </motion.button>
+                </div>
+              </form>
+
+              <AnimatePresence mode="wait">
+                {feedback ? (
+                  <motion.div
+                    key={feedback.type}
+                    initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    role="status"
+                    className={`mt-5 flex items-start gap-3 rounded-2xl border p-4 ${feedback.type === "success" ? "border-[#10B981]/30 bg-[#10B981]/10 text-emerald-100" : "border-red-400/30 bg-red-400/10 text-red-100"}`}
+                  >
+                    {feedback.type === "success" ? <CheckCircle2 className="mt-0.5 shrink-0 text-[#10B981]" size={22} /> : <TriangleAlert className="mt-0.5 shrink-0 text-red-400" size={22} />}
+                    <p className="leading-7">{feedback.message}</p>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </div>
+          </GlowCard>
+        </ScrollReveal>
+      </div>
+    </section>
+  );
+}
