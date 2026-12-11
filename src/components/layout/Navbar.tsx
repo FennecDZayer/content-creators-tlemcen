@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { LogIn, Menu, X } from "lucide-react";
 import Image from "next/image";
 
 const links = [
@@ -16,25 +16,38 @@ const links = [
 
 export function Navbar() {
 	const [open, setOpen] = useState(false);
+	const [scrolled, setScrolled] = useState(false);
+
+	useEffect(() => {
+		const onScroll = () => setScrolled(window.scrollY > 24);
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
+	}, []);
 
 	return (
 		<header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
 			<nav
 				aria-label="التنقل الرئيسي"
-				className="mx-auto flex max-w-7xl items-center justify-between rounded-2xl border border-[#D4AF37]/15 bg-[#071120]/75 px-4 py-3 shadow-[0_12px_40px_rgba(2,8,23,.28)] backdrop-blur-xl sm:px-5"
+				className={`mx-auto flex max-w-7xl items-center justify-between rounded-2xl border px-4 py-3 backdrop-blur-xl transition-all duration-300 sm:px-5 ${
+					scrolled
+						? "border-[#D4AF37]/28 bg-[#071120]/90 shadow-[0_18px_50px_rgba(2,8,23,0.48)]"
+						: "border-[#D4AF37]/15 bg-[#071120]/72 shadow-[0_12px_40px_rgba(2,8,23,0.28)]"
+				}`}
 			>
 				<a
 					href="#hero"
-					className="flex min-w-0 items-center gap-3"
+					className="group flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60"
 					aria-label="الانتقال إلى الرئيسية"
 				>
-					<span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full sm:size-12">
+					<span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-[#D4AF37]/25 shadow-[0_4px_18px_rgba(212,175,55,0.16)] transition-transform duration-300 group-hover:scale-105 sm:size-12">
 						<Image
 							src="/images/club-logo.png"
 							width={48}
 							height={48}
+							priority
 							alt="شعار نادي صنّاع المحتوى - تلمسان"
-							className="aspect-square h-full w-full rounded-full object-cover"
+							className="aspect-square size-full rounded-full object-contain"
 						/>
 					</span>
 					<span className="min-w-0">
@@ -52,23 +65,24 @@ export function Navbar() {
 						<a
 							key={link.href}
 							href={link.href}
-							className="rounded-xl px-3 py-2 text-sm font-medium text-slate-300 transition-colors duration-200 hover:bg-white/5 hover:text-[#F3D06B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60"
+							className="rounded-xl px-3 py-2 text-sm font-medium text-slate-300 transition-all duration-300 hover:bg-white/5 hover:text-[#F3D06B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60"
 						>
 							{link.label}
 						</a>
 					))}
 				</div>
 
-				<div className="hidden items-center gap-2 lg:flex">
+				<div className="hidden items-center gap-2.5 lg:flex">
 					<a
 						href="/login"
-						className="rounded-xl border border-[#D4AF37]/35 px-4 py-2.5 text-sm font-bold text-[#F3D06B] transition hover:bg-[#D4AF37]/10"
+						className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/35 px-4 py-2.5 text-sm font-bold text-[#F3D06B] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F3D06B]/60 hover:bg-[#D4AF37]/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60"
 					>
+						<LogIn size={16} />
 						دخول الأعضاء
 					</a>
 					<a
 						href="#portal"
-						className="gold-btn rounded-xl px-4 py-2.5 text-sm"
+						className="gold-btn rounded-xl px-4 py-2.5 text-sm transition-all duration-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/70"
 					>
 						انضم أو تعاون معنا
 					</a>
@@ -79,7 +93,7 @@ export function Navbar() {
 					onClick={() => setOpen((value) => !value)}
 					aria-expanded={open}
 					aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}
-					className="grid size-10 place-items-center rounded-xl border border-[#D4AF37]/20 text-[#F8FAFC] lg:hidden"
+					className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#D4AF37]/20 text-[#F8FAFC] transition-all duration-300 hover:border-[#D4AF37]/45 hover:bg-white/5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60 lg:hidden"
 				>
 					{open ? <X size={20} /> : <Menu size={20} />}
 				</button>
@@ -108,8 +122,9 @@ export function Navbar() {
 							<a
 								href="/login"
 								onClick={() => setOpen(false)}
-								className="mt-2 rounded-xl border border-[#D4AF37]/35 px-4 py-3 text-center text-sm font-bold text-[#F3D06B] transition hover:bg-[#D4AF37]/10"
+								className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/35 px-4 py-3 text-center text-sm font-bold text-[#F3D06B] transition hover:bg-[#D4AF37]/10"
 							>
+								<LogIn size={16} />
 								دخول الأعضاء
 							</a>
 							<a

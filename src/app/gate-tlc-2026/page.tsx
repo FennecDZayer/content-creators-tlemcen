@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -12,13 +13,17 @@ import {
   LogOut,
   Mail,
   Plus,
-  ShieldCheck,
   Trash2,
   Users,
   X,
 } from "lucide-react";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase";
+import { AdminMembersTab, type AdminSubmission } from "@/components/admin/AdminMembersTab";
+import { AdminWorksTab } from "@/components/admin/AdminWorksTab";
+import { AdminCompetitionsTab } from "@/components/admin/AdminCompetitionsTab";
+import { ExecutiveAdminDashboard } from "@/components/admin/ExecutiveAdminDashboard";
+import type { ActivityCompetitionRow, MemberWorkRow } from "@/lib/supabase";
 
  type Submission = {
   id: string | number;
@@ -84,6 +89,10 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function AdminPage() {
+  return <ExecutiveAdminDashboard />;
+}
+
+function LegacyAdminPage() {
   const supabase = useMemo<SupabaseClient | null>(() => getSupabaseClient(), []);
 
   const [session, setSession] = useState<Session | null>(null);
@@ -382,8 +391,14 @@ export default function AdminPage() {
         <div className="absolute -bottom-24 right-0 size-96 rounded-full bg-[#10B981]/10 blur-3xl" />
         <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 w-full max-w-md rounded-3xl border border-[#D4AF37]/20 bg-[#0D1B30]/75 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
           <div className="mb-7 text-center">
-            <div className="mx-auto grid size-14 place-items-center rounded-2xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#F3D06B]">
-              <ShieldCheck size={28} />
+            <div className="mx-auto size-16 overflow-hidden rounded-full">
+              <Image
+                src="/images/club-logo.png"
+                width={64}
+                height={64}
+                alt="شعار نادي صنّاع المحتوى - تلمسان"
+                className="aspect-square size-full rounded-full object-contain"
+              />
             </div>
             <h1 className="mt-5 text-xl font-extrabold">لوحة تحكم إدارة نادي صنّاع المحتوى - تلمسان</h1>
           </div>
@@ -451,9 +466,20 @@ export default function AdminPage() {
   return (
     <main className="min-h-screen bg-[#071120] px-4 py-5 text-[#F8FAFC] sm:px-6 lg:px-8">
       <header className="mx-auto flex max-w-[1440px] items-center justify-between rounded-2xl border border-[#D4AF37]/15 bg-[#0D1B30]/70 px-4 py-3 backdrop-blur-xl sm:px-5">
-        <div>
-          <p className="text-sm font-extrabold sm:text-base">لوحة إدارة النادي</p>
-          <p className="mt-1 text-xs text-slate-400">تلمسان - دار الشباب العقيد لطفي</p>
+        <div className="flex items-center gap-3">
+          <div className="relative size-10 shrink-0 overflow-hidden rounded-full">
+            <Image
+              src="/images/club-logo.png"
+              width={40}
+              height={40}
+              alt="شعار نادي صنّاع المحتوى - تلمسان"
+              className="aspect-square size-full rounded-full object-contain"
+            />
+          </div>
+          <div>
+            <p className="text-sm font-extrabold sm:text-base">لوحة إدارة النادي</p>
+            <p className="mt-1 text-xs text-slate-400">تلمسان - دار الشباب العقيد لطفي</p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <span className="hidden max-w-52 truncate text-sm text-slate-300 sm:block" dir="ltr">{session.user.email}</span>

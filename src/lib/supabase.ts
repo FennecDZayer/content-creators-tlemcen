@@ -48,6 +48,46 @@ export type SiteStatsRow = {
   updated_at: string;
 };
 
+export type ActivityCompetitionRow = {
+  id: string;
+  title: string;
+  kind: "competition" | "activity";
+  theme: string | null;
+  description: string | null;
+  rules: string | null;
+  prizes: string | null;
+  status: "open" | "ongoing" | "soon" | "closed";
+  start_date: string | null;
+  end_date: string | null;
+  location_or_link: string | null;
+  cover_image_url: string | null;
+  is_published: boolean;
+  winner_name: string | null;
+  winner_work_title: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MemberWorkRow = {
+  id: string;
+  member_user_id: string | null;
+  member_email: string;
+  creator_name: string;
+  creator_wilaya: string | null;
+  title: string;
+  category: string;
+  description: string;
+  media_url: string;
+  thumbnail_url: string | null;
+  competition_id: string | null;
+  competition_title: string | null;
+  status: "pending" | "approved" | "rejected";
+  is_featured: boolean;
+  admin_note: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -55,6 +95,16 @@ export type Database = {
       projects: { Row: ProjectRow; Insert: Omit<ProjectRow, "id" | "created_at"> & { id?: string; created_at?: string }; Update: Partial<ProjectRow> };
       news_workshops: { Row: NewsWorkshopRow; Insert: Omit<NewsWorkshopRow, "id" | "created_at"> & { id?: string; created_at?: string }; Update: Partial<NewsWorkshopRow> };
       site_stats: { Row: SiteStatsRow; Insert: Partial<SiteStatsRow> & Pick<SiteStatsRow, "id">; Update: Partial<SiteStatsRow> };
+      activities_competitions: {
+        Row: ActivityCompetitionRow;
+        Insert: Omit<ActivityCompetitionRow, "id" | "created_at" | "updated_at"> & { id?: string; created_at?: string; updated_at?: string };
+        Update: Partial<ActivityCompetitionRow>;
+      };
+      member_works: {
+        Row: MemberWorkRow;
+        Insert: Omit<MemberWorkRow, "id" | "created_at" | "updated_at"> & { id?: string; created_at?: string; updated_at?: string };
+        Update: Partial<MemberWorkRow>;
+      };
     };
   };
 };

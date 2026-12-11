@@ -82,13 +82,14 @@ export function HeroSection() {
 
       <div className="mx-auto w-full max-w-7xl">
         <ScrollReveal className="mx-auto flex max-w-5xl flex-col items-center text-center">
-          <div className="relative mb-5 grid size-20 place-items-center overflow-hidden rounded-full">
+          <div className="relative mb-5 grid size-20 place-items-center overflow-hidden rounded-full ring-1 ring-[#D4AF37]/30 shadow-[0_10px_35px_rgba(212,175,55,0.18)] sm:size-24">
             <Image
               src="/images/club-logo.png"
-              width={80}
-              height={80}
+              width={96}
+              height={96}
+              priority
               alt="شعار نادي صُنّاع المحتوى - تلمسان"
-              className="aspect-square h-full w-full rounded-full object-cover"
+              className="aspect-square size-full rounded-full object-contain"
               onError={(event) => {
                 event.currentTarget.style.display = "none";
                 event.currentTarget.parentElement?.classList.add("gold-gradient-text");
@@ -103,11 +104,11 @@ export function HeroSection() {
             <span className="gold-gradient-text"> نؤثر بإيجابية، نصنع التغيير</span>
           </h1>
 
-          <p className="mt-6 max-w-3xl text-base leading-8 text-slate-300 sm:text-lg sm:leading-9">
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg sm:leading-relaxed">
             مساحة إبداعية محلية تنطلق من تلمسان، وتجمع المبدعين في تشبيك وطني يربط الطاقة والشركات والأفكار عبر جميع ولايات الجزائر الـ69.
           </p>
 
-          <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+          <div className="mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <MagneticButton href="#portal" variant="primary">
               انضم للنادي أو الشبكة الوطنية
               <ArrowLeft size={18} />

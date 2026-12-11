@@ -79,13 +79,13 @@ export function PortfolioSection() {
           <h2 className="text-3xl font-extrabold text-[#F8FAFC] sm:text-5xl">معرض أعمال وإنتاجات النادي</h2>
         </ScrollReveal>
 
-        <div className="mt-9 flex gap-2 overflow-x-auto rounded-2xl border border-[#D4AF37]/10 bg-[#0D1B30]/45 p-2 pb-3">
+        <div className="mt-9 inline-flex max-w-full flex-wrap justify-center gap-1.5 rounded-2xl border border-[#D4AF37]/15 bg-[#0D1B30]/55 p-2 shadow-[0_10px_30px_rgba(2,8,23,0.22)] backdrop-blur-xl sm:justify-start">
           {categories.map((category) => (
             <button
               key={category}
               type="button"
               onClick={() => setActiveCategory(category)}
-              className={`relative shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold transition ${activeCategory === category ? "text-[#071120]" : "text-slate-300 hover:text-[#F3D06L]"}`}
+              className={`relative shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60 ${activeCategory === category ? "text-[#071120]" : "text-slate-300 hover:bg-white/5 hover:text-[#F3D06B]"}`}
             >
               {activeCategory === category ? (
                 <motion.span
@@ -128,11 +128,11 @@ export function PortfolioSection() {
                   <div className="relative z-10 p-6">
                     <p className="text-xs font-semibold text-[#10B981]">{project.creator_name || "نادي صنّاع المحتوى"}</p>
                     <h3 className="mt-2 text-xl font-extrabold text-[#F8FAFC]">{project.title}</h3>
-                    <p className="mt-3 min-h-16 text-sm leading-7 text-slate-300">{project.description || "إنتاج إبداعي قيد المتابعة والتوثيق ضمن أنشطة النادي."}</p>
+                    <p className="mt-3 min-h-16 text-sm leading-relaxed text-slate-300">{project.description || "إنتاج إبداعي قيد المتابعة والتوثيق ضمن أنشطة النادي."}</p>
                     <button
                       type="button"
                       onClick={() => setSelected(project)}
-                      className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/25 px-4 py-3 text-sm font-bold text-[#F3D06B] transition hover:border-[#F3D06B]/60 hover:bg-[#D4AF37]/10"
+                      className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/25 px-4 py-3 text-sm font-bold text-[#F3D06B] transition-all duration-300 hover:border-[#F3D06B]/60 hover:bg-[#D4AF37]/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60"
                     >
                       معاينة العمل
                       <Play size={16} />

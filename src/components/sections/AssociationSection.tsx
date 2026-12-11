@@ -7,13 +7,13 @@ import { GlowCard, ScrollReveal } from "@/components/ui/MotionPrimitives";
 export function AssociationSection() {
   return (
     <section id="association" className="relative isolate scroll-mt-24 overflow-hidden px-5 py-24 sm:px-8 sm:py-32">
-      <div className="pointer-events-none absolute inset-0 -z-10 opacity-20" aria-hidden="true">
+      <div className="pointer-events-none absolute inset-0 -z-10 opacity-[0.06] [mask-image:radial-gradient(circle_at_center,black_30%,transparent_72%)]" aria-hidden="true">
         <Image
           src="/images/association-watermark.png"
           alt="خلفية مائية للشعار الرسمي لجمعية نشاطات الهواء الطلق وتبادلات الشباب"
           fill
           sizes="100vw"
-          className="object-contain object-center"
+          className="rounded-full object-contain object-center"
           onError={(event) => {
             event.currentTarget.src = "/images/club-logo.png";
           }}
@@ -35,8 +35,8 @@ export function AssociationSection() {
 
           <GlowCard className="p-5">
             <div className="relative z-10 flex items-center gap-5">
-              <div className="relative aspect-square size-28 shrink-0 overflow-hidden rounded-full">
-                <Image src="/images/club-logo.png" alt="الشعار الرسمي لنادي صُنّاع المحتوى بتلمسان" fill sizes="112px" className="rounded-full object-cover" />
+              <div className="relative aspect-square size-28 shrink-0 overflow-hidden rounded-full ring-1 ring-[#D4AF37]/25 shadow-[0_8px_28px_rgba(212,175,55,0.14)]">
+                <Image src="/images/club-logo.png" alt="الشعار الرسمي لنادي صُنّاع المحتوى بتلمسان" fill sizes="112px" className="aspect-square rounded-full object-contain" />
               </div>
               <div>
                 <p className="font-extrabold text-[#F8FAFC]">دار الشباب العقيد لطفي – قباسة</p>

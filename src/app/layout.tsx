@@ -15,11 +15,12 @@ const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tlemcencc.vercel.app"),
   title: "نادي صنّاع المحتوى - تلمسان | فضاء الإبداع الرقمي",
   description:
     "نبدع بمسؤولية، نؤثر بإيجابية، نصنع التغيير - المنصة الرسمية لنادي صناع المحتوى بتلمسان وشبكة المبدعين عبر الجزائر",
   icons: {
-    icon: "/images/club-logo.png",
+    icon: [{ url: "/images/club-logo.png", type: "image/png" }],
     shortcut: "/images/club-logo.png",
     apple: "/images/club-logo.png",
   },

@@ -47,10 +47,10 @@ export function MagneticButton({
       onMouseLeave={reset}
       whileTap={{ scale: 0.96 }}
       className={cn(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold transition-all duration-300 sm:text-base",
+        "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071120] sm:text-base",
         variant === "primary"
           ? "gold-btn"
-          : "border border-[#D4AF37]/35 bg-[#071120]/55 text-[#F8FAFC] backdrop-blur-xl hover:border-[#F3D06B]/70 hover:bg-[#0D1B30]/80",
+          : "border border-[#D4AF37]/35 bg-[#071120]/55 text-[#F8FAFC] shadow-[0_8px_24px_rgba(2,8,23,0.28)] backdrop-blur-xl hover:border-[#F3D06B]/70 hover:bg-[#0D1B30]/85",
         className,
       )}
     >
@@ -77,10 +77,10 @@ export function GlowCard({ children, className }: GlowCardProps) {
       whileHover={{ y: -5 }}
       transition={{ type: "spring", stiffness: 240, damping: 22 }}
       className={cn(
-        "group relative overflow-hidden rounded-3xl bg-[#0D1B30]/70 backdrop-blur-xl border border-[#D4AF37]/20",
+        "group relative overflow-hidden rounded-3xl border border-[#D4AF37]/20 bg-[#0D1B30]/72 shadow-[0_14px_40px_rgba(2,8,23,0.32)] backdrop-blur-xl transition-all duration-300",
         "before:pointer-events-none before:absolute before:inset-0 before:opacity-0 before:transition-opacity before:duration-300 before:content-['']",
         "before:[background:radial-gradient(260px_circle_at_var(--spot-x,_50%)_var(--spot-y,_50%),rgba(212,175,55,.16),rgba(16,185,129,.08)_42%,transparent_72%)]",
-        "hover:border-[#F3D06B]/45 hover:shadow-[0_18px_55px_rgba(2,8,23,.38),0_0_30px_rgba(212,175,55,.10)]",
+        "hover:border-[#F3D06B]/45 hover:shadow-[0_20px_55px_rgba(2,8,23,.44),0_0_28px_rgba(212,175,55,.12)]",
         "hover:before:opacity-100",
         className,
       )}

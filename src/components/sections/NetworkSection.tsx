@@ -114,14 +114,14 @@ export function NetworkSection() {
                   </div>
                   <h3 className="mt-5 text-xl font-extrabold text-[#F8FAFC]">{name}</h3>
                   <p className="mt-2 text-sm font-semibold text-[#F3D06B]/85">{specialty}</p>
-                  <p className="mt-4 min-h-24 text-sm leading-7 text-slate-300">
+                  <p className="mt-4 min-h-24 text-sm leading-relaxed text-slate-300">
                     {creator.notes || "مبدع شغوف يشارك في بناء شبكة وطنية للمحتوى المسؤول والأثر الإيجابي."}
                   </p>
                   <a
                     href={href}
                     target={creator.portfolio_url ? "_blank" : undefined}
                     rel={creator.portfolio_url ? "noreferrer" : undefined}
-                    className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/25 px-4 py-3 text-sm font-bold text-[#F3D06B] transition hover:border-[#F3D06B]/60 hover:bg-[#D4AF37]/10"
+                    className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/25 px-4 py-3 text-sm font-bold text-[#F3D06B] transition-all duration-300 hover:border-[#F3D06B]/60 hover:bg-[#D4AF37]/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60"
                   >
                     تواصل / تصفح الأعمال
                     <ExternalLink size={15} />

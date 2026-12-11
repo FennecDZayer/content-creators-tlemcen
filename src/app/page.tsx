@@ -10,6 +10,8 @@ import { NetworkSection } from "@/components/sections/NetworkSection";
 import { NewsWorkshopsSection } from "@/components/sections/NewsWorkshopsSection";
 import { PortalSection } from "@/components/sections/PortalSection";
 import { AssociationSection } from "@/components/sections/AssociationSection";
+import { MemberWorksSection } from "@/components/sections/MemberWorksSection";
+import { CompetitionsActivitiesSection } from "@/components/sections/CompetitionsActivitiesSection";
 
 export default function Home() {
   return (
@@ -26,6 +28,8 @@ export default function Home() {
         <AboutSection />
         <AssociationSection />
         <PortfolioSection />
+        <MemberWorksSection />
+        <CompetitionsActivitiesSection />
         <NetworkSection />
         <NewsWorkshopsSection />
         <PortalSection />

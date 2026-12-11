@@ -76,13 +76,13 @@ export function NewsWorkshopsSection() {
           <h2 className="text-3xl font-extrabold text-[#F8FAFC] sm:text-5xl">أخبار وورشات النادي</h2>
         </ScrollReveal>
 
-        <div className="mt-9 inline-flex max-w-full gap-2 overflow-x-auto rounded-2xl border border-[#D4AF37]/10 bg-[#0D1B30]/45 p-2">
+        <div className="mt-9 inline-flex max-w-full flex-wrap justify-center gap-1.5 rounded-2xl border border-[#D4AF37]/15 bg-[#0D1B30]/55 p-2 shadow-[0_10px_30px_rgba(2,8,23,0.22)] backdrop-blur-xl sm:justify-start">
           {filters.map((filter) => (
             <button
               key={filter}
               type="button"
               onClick={() => setActiveFilter(filter)}
-              className="relative shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold"
+              className="relative shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-300 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60"
             >
               {activeFilter === filter ? (
                 <motion.span
@@ -128,7 +128,7 @@ export function NewsWorkshopsSection() {
                     <h3 className="mt-2 text-xl font-extrabold leading-8 text-[#F8FAFC] sm:text-2xl">
                       {item.title}
                     </h3>
-                    <p className="mt-4 leading-8 text-slate-300">
+                    <p className="mt-4 leading-relaxed text-slate-300">
                       {item.summary || item.description || "تفاصيل إضافية عن هذه الفعالية ستعلن قريباً عبر صفحات نادي صنّاع المحتوى بتلمسان."}
                     </p>
                   </div>

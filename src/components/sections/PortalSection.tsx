@@ -82,14 +82,14 @@ export function PortalSection() {
       wilaya: String(form.get("wilaya") || "").trim().slice(0, 100),
       specialty: String(form.get("specialty") || "").trim().slice(0, 120),
       contact_info: String(form.get("contact_info") || "").trim().slice(0, 200),
-      portfolio_url: String(form.get("portfolio_url") || "").trim().slice(0, 500),
+      portfolio_url: String(form.get("portfolio_url") || "").trim().slice(0, 500) || null,
       notes: String(form.get("notes") || "").trim().slice(0, 2000),
       request_type: requestType,
       status: "pending",
     };
 
-    if (!payload.full_name || !payload.member_email || !payload.wilaya || !payload.specialty || !payload.contact_info || !payload.portfolio_url || !payload.notes) {
-      setFeedback({ type: "error", message: "يرجى إدخال البريد الإلكتروني ورابط الأعمال والنبذة، وإكمال جميع الحقول المطلوبة." });
+    if (!payload.full_name || !payload.member_email || !payload.wilaya || !payload.specialty || !payload.contact_info || !payload.notes) {
+      setFeedback({ type: "error", message: "يرجى إدخال البريد الإلكتروني والنبذة، وإكمال جميع الحقول المطلوبة." });
       return;
     }
 
@@ -147,7 +147,11 @@ export function PortalSection() {
                     role="tab"
                     aria-selected={requestType === type.value}
                     onClick={() => setRequestType(type.value)}
-                    className="relative min-h-11 flex-1 basis-[220px] rounded-xl px-3 py-3 text-xs font-bold sm:text-sm"
+                    className={`relative min-h-11 flex-1 basis-[220px] rounded-xl border px-3 py-3 text-xs font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60 sm:text-sm ${
+                      requestType === type.value
+                        ? "border-transparent"
+                        : "border-[#D4AF37]/10 bg-[#071120]/35 hover:border-[#D4AF37]/25 hover:bg-white/5"
+                    }`}
                   >
                     {requestType === type.value ? (
                       <motion.span
@@ -165,58 +169,111 @@ export function PortalSection() {
 
               <form onSubmit={handleSubmit} className="mt-7 grid gap-5 md:grid-cols-2">
                 <label className="grid gap-2 text-sm font-semibold text-slate-200">
-                  الاسم الكامل <span className="text-[#F3D06B]">*</span>
-                  <input name="full_name" required className={inputClass} placeholder="اكتب اسمك الكامل" />
+                  <span className="inline-flex items-center gap-1">
+                    الاسم الكامل <span className="text-[#F3D06B]">*</span>
+                  </span>
+                  <input
+                    name="full_name"
+                    required
+                    onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال الاسم الكامل.")}
+                    onInput={(event) => event.currentTarget.setCustomValidity("")}
+                    className={inputClass}
+                    placeholder="اكتب اسمك الكامل"
+                  />
                 </label>
 
                 <label className="grid gap-2 text-sm font-semibold text-slate-200">
-                  البريد الإلكتروني لدخول الأعضاء <span className="text-[#F3D06B]">*</span>
-                  <input name="member_email" type="email" required maxLength={254} className={inputClass} placeholder="name@example.com" />
+                  <span className="inline-flex items-center gap-1">
+                    البريد الإلكتروني لدخول الأعضاء <span className="text-[#F3D06B]">*</span>
+                  </span>
+                  <input
+                    name="member_email"
+                    type="email"
+                    dir="ltr"
+                    required
+                    maxLength={254}
+                    onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال بريد إلكتروني صحيح لدخول الأعضاء.")}
+                    onInput={(event) => event.currentTarget.setCustomValidity("")}
+                    className={`${inputClass} text-left`}
+                    placeholder="name@example.com"
+                  />
                 </label>
 
                 <label className="grid gap-2 text-sm font-semibold text-slate-200">
-                  الولاية <span className="text-[#F3D06B]">*</span>
-                  <select name="wilaya" required defaultValue="" className={inputClass}>
+                  <span className="inline-flex items-center gap-1">
+                    الولاية <span className="text-[#F3D06B]">*</span>
+                  </span>
+                  <select
+                    name="wilaya"
+                    required
+                    defaultValue=""
+                    onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى اختيار الولاية.")}
+                    onChange={(event) => event.currentTarget.setCustomValidity("")}
+                    className={inputClass}
+                  >
                     <option value="" disabled>اختر ولايتك</option>
                     {wilayas.map((wilaya) => <option key={wilaya}>{wilaya}</option>)}
                   </select>
                 </label>
 
                 <label className="grid gap-2 text-sm font-semibold text-slate-200">
-                  التخصص / المجال <span className="text-[#F3D06B]">*</span>
-                  <select name="specialty" required defaultValue="" className={inputClass}>
+                  <span className="inline-flex items-center gap-1">
+                    التخصص / المجال <span className="text-[#F3D06B]">*</span>
+                  </span>
+                  <select
+                    name="specialty"
+                    required
+                    defaultValue=""
+                    onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى اختيار التخصص أو المجال.")}
+                    onChange={(event) => event.currentTarget.setCustomValidity("")}
+                    className={inputClass}
+                  >
                     <option value="" disabled>اختر تخصصك</option>
                     {specialties.map((specialty) => <option key={specialty}>{specialty}</option>)}
                   </select>
                 </label>
 
                 <label className="grid gap-2 text-sm font-semibold text-slate-200">
-                  وسيلة التواصل <span className="text-[#F3D06B]">*</span>
-                  <input name="contact_info" required className={inputClass} placeholder="البريد أو الهاتف أو حساب التواصل" maxLength={200} />
+                  <span className="inline-flex items-center gap-1">
+                    وسيلة التواصل <span className="text-[#F3D06B]">*</span>
+                  </span>
+                  <input
+                    name="contact_info"
+                    required
+                    onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال وسيلة التواصل.")}
+                    onInput={(event) => event.currentTarget.setCustomValidity("")}
+                    className={inputClass}
+                    placeholder="البريد أو الهاتف أو حساب التواصل"
+                    maxLength={200}
+                  />
                 </label>
 
-                <label className="grid gap-2 text-sm font-semibold text-slate-200 md:col-span-2">
-                  رابط الأعمال أو الحساب <span className="text-[#F3D06B]">*</span>
+                <label className="grid gap-2 text-sm font-semibold text-slate-200">
+                  <span className="inline-flex items-center gap-1.5">
+                    رابط الأعمال أو الحساب <span className="text-xs font-normal text-slate-400">(اختياري)</span>
+                  </span>
                   <input
                     name="portfolio_url"
                     type="url"
-                    required
-                    onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال رابط صحيح لأعمالك أو حسابك.")}
+                    dir="ltr"
+                    onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال رابط صحيح يبدأ بـ http:// أو https:// أو ترك الحقل فارغاً.")}
                     onInput={(event) => event.currentTarget.setCustomValidity("")}
-                    className={inputClass}
-                    placeholder="https://"
+                    className={`${inputClass} text-left`}
+                    placeholder="https://example.com"
                   />
                 </label>
 
                 <label className="grid gap-2 text-sm font-semibold text-slate-200 md:col-span-2">
-                  نبذة مختصرة أو تفاصيل الطلب / المبادرة <span className="text-[#F3D06B]">*</span>
+                  <span className="inline-flex items-center gap-1">
+                    نبذة مختصرة أو تفاصيل الطلب / المبادرة <span className="text-[#F3D06B]">*</span>
+                  </span>
                   <textarea
                     name="notes"
                     rows={5}
                     required
                     onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى كتابة نبذة مختصرة أو تفاصيل الطلب.")}
                     onInput={(event) => event.currentTarget.setCustomValidity("")}
-                    className="resize-y rounded-xl border border-[#D4AF37]/15 bg-[#071120]/55 px-4 py-3 text-sm text-[#F8FAFC] outline-none transition placeholder:text-slate-500 focus:border-[#D4AF37]/55 focus:ring-2 focus:ring-[#D4AF37]/10"
+                    className="resize-y rounded-xl border border-[#D4AF37]/15 bg-[#071120]/55 px-4 py-3 text-sm leading-relaxed text-[#F8FAFC] outline-none transition placeholder:text-slate-500 focus:border-[#D4AF37]/55 focus:ring-2 focus:ring-[#D4AF37]/10"
                     placeholder="شاركنا فكرة مختصرة ومعلومات مفيدة..."
                   />
                 </label>
