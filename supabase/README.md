@@ -8,8 +8,10 @@ Run migrations in date/order sequence, including:
 2. `20261211_member_access.sql`
 3. `20261211_works_competitions.sql`
 4. `20261211_verification_hardening.sql`
+5. `20261211_admin_allowlist.sql` after the `fennecdzayzer@gmail.com` user exists in Supabase Auth.
+6. `20261211_portal_submission_hardening.sql` to ensure `member_email` and public pending-insert policy match the registration form.
 
-The final migration adds stricter owner-only pending-work updates and storage deletion controls while preserving admin moderation rules.
+The final migrations add stricter owner-only pending-work updates and storage deletion controls while preserving admin moderation rules.
 
 ## Tables
 
@@ -32,6 +34,25 @@ on conflict (user_id) do nothing;
 ```
 
 Replace the UUID with the real Auth user ID. SQL Editor execution bypasses RLS so the initial allow-list entry can be created.
+
+## Authorize fennecdzayzer@gmail.com
+
+Create or confirm this account in **Authentication > Users**, then run:
+
+```sql
+insert into public.app_admins (user_id)
+select u.id
+from auth.users u
+where lower(coalesce(u.email, '')) = 'fennecdzayzer@gmail.com'
+on conflict (user_id) do nothing;
+
+select u.email, a.user_id
+from auth.users u
+join public.app_admins a on a.user_id = u.id
+where lower(coalesce(u.email, '')) = 'fennecdzayzer@gmail.com';
+```
+
+The verification query should return the account with its Auth UUID. If it returns no rows, create the Auth user first.
 
 ## Recommended auth settings
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, LoaderCircle, Send, TriangleAlert } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
@@ -36,6 +37,7 @@ const specialties = [
 export function PortalSection() {
   const [requestType, setRequestType] = useState("join_club");
   const [submitting, setSubmitting] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -44,6 +46,15 @@ export function PortalSection() {
 
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
+
+    if (!consentAccepted) {
+      setFeedback({
+        type: "error",
+        message: "يرجى قراءة سياسة الخصوصية والموافقة عليها قبل إرسال الطلب.",
+      });
+      return;
+    }
+
     const honeypot = String(form.get("website_confirm") || "").trim();
     if (honeypot) {
       setFeedback({
@@ -51,6 +62,7 @@ export function PortalSection() {
         message: "تم استلام طلبك بنجاح. سيتواصل معك فريق نادي صنّاع المحتوى قريباً.",
       });
       formElement.reset();
+      setConsentAccepted(false);
       return;
     }
 
@@ -115,8 +127,12 @@ export function PortalSection() {
         message: "تم استلام طلبك بنجاح. سيتواصل معك فريق نادي صنّاع المحتوى قريباً.",
       });
       formElement.reset();
+      setConsentAccepted(false);
       window.localStorage.setItem(cooldownKey, Date.now().toString());
-    } catch {
+    } catch (error) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("Portal submission insert failed:", error);
+      }
       setFeedback({
         type: "error",
         message: "تعذر إرسال الطلب الآن. يرجى مراجعة البيانات والمحاولة مرة أخرى.",
@@ -277,6 +293,35 @@ export function PortalSection() {
                     placeholder="شاركنا فكرة مختصرة ومعلومات مفيدة..."
                   />
                 </label>
+
+                <div className="md:col-span-2">
+                  <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#D4AF37]/15 bg-[#071120]/35 p-4 text-sm leading-7 text-slate-200 transition hover:border-[#D4AF37]/30">
+                    <input
+                      name="privacy_consent"
+                      type="checkbox"
+                      required
+                      checked={consentAccepted}
+                      onChange={(event) => {
+                        setConsentAccepted(event.currentTarget.checked);
+                        event.currentTarget.setCustomValidity("");
+                      }}
+                      onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى الموافقة على سياسة الخصوصية قبل إرسال الطلب.")}
+                      className="mt-1 size-4 shrink-0 accent-[#D4AF37]"
+                    />
+                    <span>
+                      أوافق على معالجة بياناتي وفقًا لـ{" "}
+                      <Link
+                        href="/privacy-policy"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-bold text-[#F3D06B] underline decoration-[#D4AF37]/50 underline-offset-4 hover:text-[#F8E59A]"
+                      >
+                        سياسة الخصوصية
+                      </Link>
+                      .
+                    </span>
+                  </label>
+                </div>
 
                 <div className="md:col-span-2">
                   <motion.button
