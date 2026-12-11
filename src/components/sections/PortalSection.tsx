@@ -138,12 +138,21 @@ export function PortalSection() {
       setConsentAccepted(false);
       window.localStorage.setItem(cooldownKey, Date.now().toString());
     } catch (error) {
-      if (process.env.NODE_ENV === "development") {
-        console.error("Portal submission insert failed:", error);
-      }
+      console.error("Submission error:", error);
+
+      const supabaseMessage =
+        typeof error === "object" && error !== null && "message" in error
+          ? String((error as { message?: unknown }).message || "")
+          : error instanceof Error
+            ? error.message
+            : "";
+
       setFeedback({
         type: "error",
-        message: "تعذر إرسال الطلب الآن. يرجى مراجعة البيانات والمحاولة مرة أخرى.",
+        message:
+          process.env.NODE_ENV === "development" && supabaseMessage
+            ? `تعذر إرسال الطلب الآن. يرجى مراجعة البيانات والمحاولة مرة أخرى (${supabaseMessage})`
+            : "تعذر إرسال الطلب الآن. يرجى مراجعة البيانات والمحاولة مرة أخرى.",
       });
     } finally {
       setSubmitting(false);
@@ -171,7 +180,7 @@ export function PortalSection() {
                     role="tab"
                     aria-selected={requestType === type.value}
                     onClick={() => setRequestType(type.value)}
-                    className={`relative min-h-11 flex-1 basis-[220px] rounded-xl border px-3 py-3 text-xs font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60 sm:text-sm ${
+                    className={`relative min-h-11 flex-1 basis-55 rounded-xl border px-3 py-3 text-xs font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60 sm:text-sm ${
                       requestType === type.value
                         ? "border-transparent"
                         : "border-[#D4AF37]/10 bg-[#071120]/35 hover:border-[#D4AF37]/25 hover:bg-white/5"
@@ -180,7 +189,7 @@ export function PortalSection() {
                     {requestType === type.value ? (
                       <motion.span
                         layoutId="portal-request-pill"
-                        className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#F3D06B] to-[#D4AF37]"
+                        className="absolute inset-0 rounded-xl bg-linear-to-br from-[#F3D06B] to-[#D4AF37]"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
                       />
                     ) : null}
