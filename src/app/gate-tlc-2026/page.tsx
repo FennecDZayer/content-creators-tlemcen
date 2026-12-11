@@ -23,6 +23,7 @@ import { getSupabaseClient } from "@/lib/supabase";
  type Submission = {
   id: string | number;
   full_name?: string;
+  member_email?: string;
   wilaya?: string;
   specialty?: string;
   contact_info?: string;
@@ -250,9 +251,10 @@ export default function AdminPage() {
   }), [submissions, requestFilter, statusFilter]);
 
   const exportCsv = () => {
-    const headers = ["الاسم", "الولاية", "التخصص", "التواصل", "الأعمال", "النوع", "الحالة", "النص", "التاريخ"];
+    const headers = ["الاسم", "البريد الإلكتروني", "الولاية", "التخصص", "التواصل", "الأعمال", "النوع", "الحالة", "النص", "التاريخ"];
     const rows = filteredSubmissions.map((item) => [
       item.full_name || "",
+      item.member_email || "",
       item.wilaya || "",
       item.specialty || "",
       item.contact_info || "",
@@ -528,6 +530,7 @@ export default function AdminPage() {
                   <div key={item.id} className="grid gap-4 rounded-2xl border border-[#D4AF37]/10 bg-[#071120]/45 p-4 xl:grid-cols-[1.2fr_.8fr_1fr_auto] xl:items-center">
                     <div>
                       <p className="font-bold">{item.full_name || "بدون اسم"}</p>
+                      <p className="mt-1 break-all text-xs text-[#F3D06B]">البريد الإلكتروني: {item.member_email || "غير محدد"}</p>
                       <p className="mt-1 text-xs text-slate-400">{item.wilaya} • {item.specialty}</p>
                     </div>
                     <div className="text-sm text-slate-300"><span className="text-xs text-slate-500">الطلب:</span><br />{requestTypeLabels[item.request_type || ""] || item.request_type}</div>

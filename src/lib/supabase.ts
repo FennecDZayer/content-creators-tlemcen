@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 export type SubmissionRow = {
   id: string;
   full_name: string | null;
+  member_email: string | null;
   wilaya: string | null;
   specialty: string | null;
   contact_info: string | null;

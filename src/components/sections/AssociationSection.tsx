@@ -14,8 +14,8 @@ export function AssociationSection() {
           fill
           sizes="100vw"
           className="object-contain object-center"
-          onError={(e) => {
-            e.currentTarget.src = '/images/club-logo.png';
+          onError={(event) => {
+            event.currentTarget.src = "/images/club-logo.png";
           }}
         />
       </div>
@@ -35,8 +35,8 @@ export function AssociationSection() {
 
           <GlowCard className="p-5">
             <div className="relative z-10 flex items-center gap-5">
-              <div className="relative size-28 shrink-0 overflow-hidden rounded-2xl">
-                <Image src="/images/club-logo.png" alt="الشعار الرسمي لنادي صُنّاع المحتوى بتلمسان" fill sizes="112px" className="object-contain p-2" />
+              <div className="relative aspect-square size-28 shrink-0 overflow-hidden rounded-full">
+                <Image src="/images/club-logo.png" alt="الشعار الرسمي لنادي صُنّاع المحتوى بتلمسان" fill sizes="112px" className="rounded-full object-cover" />
               </div>
               <div>
                 <p className="font-extrabold text-[#F8FAFC]">دار الشباب العقيد لطفي – قباسة</p>

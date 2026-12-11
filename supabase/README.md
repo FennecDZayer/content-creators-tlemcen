@@ -1,10 +1,10 @@
 # Supabase setup
 
-Run `supabase/migrations/20261209_app_schema_rls.sql` once in the Supabase SQL Editor.
+Run `supabase/migrations/20261209_app_schema_rls.sql` and then `supabase/migrations/20261211_member_access.sql` in the Supabase SQL Editor.
 
 ## Tables
 
-- `submissions`: public inserts, public approved national-network reads, admin reads/updates/deletes.
+- `submissions`: public pending inserts, public approved national-network reads, members can read their own application by verified Auth email, and admins can read/update/delete.
 - `projects`: public reads, authenticated app-admin writes.
 - `news_workshops`: public reads, authenticated app-admin writes.
 - `site_stats`: public read for `id = 1`, authenticated app-admin insert/update.
@@ -27,6 +27,8 @@ Replace the UUID with the real Auth user ID. SQL Editor execution bypasses RLS s
 ## Recommended auth settings
 
 - Enable Email OTP/Magic Links.
-- Add the application origin and `https://<domain>/gate-tlc-2026` to Supabase Redirect URLs.
+- Add the application origin, `https://<domain>/gate-tlc-2026`, and `https://<domain>/forum` to Supabase Redirect URLs.
 - Keep the public anon/publishable key in `.env.local`.
 - Never expose a service-role key to browser code.
+
+New member applications must include a dedicated email address for sign-in. Existing rows whose `contact_info` is exactly an email address are linked by the member-access migration.

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import Image from "next/image";
 
 const links = [
 	{ label: "الرئيسية", href: "#hero" },
@@ -27,14 +28,13 @@ export function Navbar() {
 					className="flex min-w-0 items-center gap-3"
 					aria-label="الانتقال إلى الرئيسية"
 				>
-					<span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#D4AF37]/35 bg-[#071120]/80 p-1 shadow-[0_8px_28px_rgba(212,175,55,.10)] sm:size-12">
-						<img
+					<span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full sm:size-12">
+						<Image
 							src="/images/club-logo.png"
+							width={48}
+							height={48}
 							alt="شعار نادي صنّاع المحتوى - تلمسان"
-							className="h-full w-full object-contain"
-							onError={(event) => {
-								event.currentTarget.style.display = "none";
-							}}
+							className="aspect-square h-full w-full rounded-full object-cover"
 						/>
 					</span>
 					<span className="min-w-0">
@@ -60,6 +60,12 @@ export function Navbar() {
 				</div>
 
 				<div className="hidden items-center gap-2 lg:flex">
+					<a
+						href="/login"
+						className="rounded-xl border border-[#D4AF37]/35 px-4 py-2.5 text-sm font-bold text-[#F3D06B] transition hover:bg-[#D4AF37]/10"
+					>
+						دخول الأعضاء
+					</a>
 					<a
 						href="#portal"
 						className="gold-btn rounded-xl px-4 py-2.5 text-sm"
@@ -100,9 +106,16 @@ export function Navbar() {
 								</a>
 							))}
 							<a
+								href="/login"
+								onClick={() => setOpen(false)}
+								className="mt-2 rounded-xl border border-[#D4AF37]/35 px-4 py-3 text-center text-sm font-bold text-[#F3D06B] transition hover:bg-[#D4AF37]/10"
+							>
+								دخول الأعضاء
+							</a>
+							<a
 								href="#portal"
 								onClick={() => setOpen(false)}
-								className="gold-btn mt-2 rounded-xl px-4 py-3 text-sm"
+								className="gold-btn rounded-xl px-4 py-3 text-sm"
 							>
 								انضم أو تعاون معنا
 							</a>

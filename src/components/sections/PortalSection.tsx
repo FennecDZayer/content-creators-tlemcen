@@ -42,14 +42,15 @@ export function PortalSection() {
     event.preventDefault();
     setFeedback(null);
 
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const honeypot = String(form.get("website_confirm") || "").trim();
     if (honeypot) {
       setFeedback({
         type: "success",
         message: "تم استلام طلبك بنجاح. سيتواصل معك فريق نادي صنّاع المحتوى قريباً.",
       });
-      event.currentTarget.reset();
+      formElement.reset();
       return;
     }
 
@@ -77,22 +78,28 @@ export function PortalSection() {
 
     const payload = {
       full_name: String(form.get("full_name") || "").trim().slice(0, 120),
+      member_email: String(form.get("member_email") || "").trim().toLowerCase().slice(0, 254),
       wilaya: String(form.get("wilaya") || "").trim().slice(0, 100),
       specialty: String(form.get("specialty") || "").trim().slice(0, 120),
       contact_info: String(form.get("contact_info") || "").trim().slice(0, 200),
-      portfolio_url: String(form.get("portfolio_url") || "").trim().slice(0, 500) || null,
-      notes: String(form.get("notes") || "").trim().slice(0, 2000) || null,
+      portfolio_url: String(form.get("portfolio_url") || "").trim().slice(0, 500),
+      notes: String(form.get("notes") || "").trim().slice(0, 2000),
       request_type: requestType,
       status: "pending",
     };
 
-    if (!payload.full_name || !payload.wilaya || !payload.specialty || !payload.contact_info) {
-      setFeedback({ type: "error", message: "يرجى إكمال الحقول المطلوبة قبل إرسال الطلب." });
+    if (!payload.full_name || !payload.member_email || !payload.wilaya || !payload.specialty || !payload.contact_info || !payload.portfolio_url || !payload.notes) {
+      setFeedback({ type: "error", message: "يرجى إدخال البريد الإلكتروني ورابط الأعمال والنبذة، وإكمال جميع الحقول المطلوبة." });
       return;
     }
 
     if (payload.portfolio_url && !/^https?:\/\//i.test(payload.portfolio_url)) {
       setFeedback({ type: "error", message: "يجب أن يبدأ رابط الأعمال بـ http:// أو https://." });
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.member_email)) {
+      setFeedback({ type: "error", message: "يرجى إدخال بريد إلكتروني صحيح لاستخدامه في دخول الأعضاء." });
       return;
     }
 
@@ -107,7 +114,7 @@ export function PortalSection() {
         type: "success",
         message: "تم استلام طلبك بنجاح. سيتواصل معك فريق نادي صنّاع المحتوى قريباً.",
       });
-      event.currentTarget.reset();
+      formElement.reset();
       window.localStorage.setItem(cooldownKey, Date.now().toString());
     } catch {
       setFeedback({
@@ -163,6 +170,11 @@ export function PortalSection() {
                 </label>
 
                 <label className="grid gap-2 text-sm font-semibold text-slate-200">
+                  البريد الإلكتروني لدخول الأعضاء <span className="text-[#F3D06B]">*</span>
+                  <input name="member_email" type="email" required maxLength={254} className={inputClass} placeholder="name@example.com" />
+                </label>
+
+                <label className="grid gap-2 text-sm font-semibold text-slate-200">
                   الولاية <span className="text-[#F3D06B]">*</span>
                   <select name="wilaya" required defaultValue="" className={inputClass}>
                     <option value="" disabled>اختر ولايتك</option>
@@ -184,13 +196,29 @@ export function PortalSection() {
                 </label>
 
                 <label className="grid gap-2 text-sm font-semibold text-slate-200 md:col-span-2">
-                  رابط الأعمال أو الحساب
-                  <input name="portfolio_url" type="url" className={inputClass} placeholder="https://" />
+                  رابط الأعمال أو الحساب <span className="text-[#F3D06B]">*</span>
+                  <input
+                    name="portfolio_url"
+                    type="url"
+                    required
+                    onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال رابط صحيح لأعمالك أو حسابك.")}
+                    onInput={(event) => event.currentTarget.setCustomValidity("")}
+                    className={inputClass}
+                    placeholder="https://"
+                  />
                 </label>
 
                 <label className="grid gap-2 text-sm font-semibold text-slate-200 md:col-span-2">
-                  نبذة مختصرة أو تفاصيل الطلب / المبادرة
-                  <textarea name="notes" rows={5} className="resize-y rounded-xl border border-[#D4AF37]/15 bg-[#071120]/55 px-4 py-3 text-sm text-[#F8FAFC] outline-none transition placeholder:text-slate-500 focus:border-[#D4AF37]/55 focus:ring-2 focus:ring-[#D4AF37]/10" placeholder="شاركنا فكرة مختصرة ومعلومات مفيدة..." />
+                  نبذة مختصرة أو تفاصيل الطلب / المبادرة <span className="text-[#F3D06B]">*</span>
+                  <textarea
+                    name="notes"
+                    rows={5}
+                    required
+                    onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى كتابة نبذة مختصرة أو تفاصيل الطلب.")}
+                    onInput={(event) => event.currentTarget.setCustomValidity("")}
+                    className="resize-y rounded-xl border border-[#D4AF37]/15 bg-[#071120]/55 px-4 py-3 text-sm text-[#F8FAFC] outline-none transition placeholder:text-slate-500 focus:border-[#D4AF37]/55 focus:ring-2 focus:ring-[#D4AF37]/10"
+                    placeholder="شاركنا فكرة مختصرة ومعلومات مفيدة..."
+                  />
                 </label>
 
                 <div className="md:col-span-2">

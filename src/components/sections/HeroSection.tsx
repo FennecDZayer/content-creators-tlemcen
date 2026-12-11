@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, LogIn } from "lucide-react";
+import Image from "next/image";
 import { createClient } from "@supabase/supabase-js";
 import {
   AnimatedCounter,
@@ -81,11 +82,13 @@ export function HeroSection() {
 
       <div className="mx-auto w-full max-w-7xl">
         <ScrollReveal className="mx-auto flex max-w-5xl flex-col items-center text-center">
-          <div className="mb-5 grid size-20 place-items-center overflow-hidden rounded-2xl border border-[#D4AF37]/30 bg-[#0D1B30]/70 shadow-[0_12px_40px_rgba(212,175,55,.12)]">
-            <img
+          <div className="relative mb-5 grid size-20 place-items-center overflow-hidden rounded-full">
+            <Image
               src="/images/club-logo.png"
+              width={80}
+              height={80}
               alt="شعار نادي صُنّاع المحتوى - تلمسان"
-              className="h-full w-full object-contain p-2"
+              className="aspect-square h-full w-full rounded-full object-cover"
               onError={(event) => {
                 event.currentTarget.style.display = "none";
                 event.currentTarget.parentElement?.classList.add("gold-gradient-text");
@@ -111,6 +114,10 @@ export function HeroSection() {
             </MagneticButton>
             <MagneticButton href="#portfolio" variant="glass">
               استكشف إبداعاتنا
+            </MagneticButton>
+            <MagneticButton href="/login" variant="glass">
+              دخول الأعضاء
+              <LogIn size={18} />
             </MagneticButton>
           </div>
         </ScrollReveal>

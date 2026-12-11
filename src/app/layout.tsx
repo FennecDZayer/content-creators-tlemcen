@@ -18,6 +18,11 @@ export const metadata: Metadata = {
   title: "نادي صنّاع المحتوى - تلمسان | فضاء الإبداع الرقمي",
   description:
     "نبدع بمسؤولية، نؤثر بإيجابية، نصنع التغيير - المنصة الرسمية لنادي صناع المحتوى بتلمسان وشبكة المبدعين عبر الجزائر",
+  icons: {
+    icon: "/images/club-logo.png",
+    shortcut: "/images/club-logo.png",
+    apple: "/images/club-logo.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
