@@ -179,7 +179,10 @@ export function PortalSection() {
                     type="button"
                     role="tab"
                     aria-selected={requestType === type.value}
-                    onClick={() => setRequestType(type.value)}
+                    onClick={() => {
+                      setRequestType(type.value);
+                      setFeedback(null);
+                    }}
                     className={`relative min-h-11 flex-1 basis-55 rounded-xl border px-3 py-3 text-xs font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60 sm:text-sm ${
                       requestType === type.value
                         ? "border-transparent"
@@ -200,7 +203,13 @@ export function PortalSection() {
                 ))}
               </div>
 
-              <form onSubmit={handleSubmit} className="mt-7 grid gap-5 md:grid-cols-2">
+              <form
+                onSubmit={handleSubmit}
+                onInvalid={() => setFeedback(null)}
+                onInput={() => setFeedback(null)}
+                onChange={() => setFeedback(null)}
+                className="mt-7 grid gap-5 md:grid-cols-2"
+              >
                 <label className="grid gap-2 text-sm font-semibold text-slate-200">
                   <span className="inline-flex items-center gap-1">
                     الاسم الكامل <span className="text-[#F3D06B]">*</span>
@@ -321,6 +330,7 @@ export function PortalSection() {
                       onChange={(event) => {
                         setConsentAccepted(event.currentTarget.checked);
                         event.currentTarget.setCustomValidity("");
+                        setFeedback(null);
                       }}
                       onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى الموافقة على سياسة الخصوصية قبل إرسال الطلب.")}
                       className="mt-1 size-4 shrink-0 accent-[#D4AF37]"
@@ -344,6 +354,7 @@ export function PortalSection() {
                   <motion.button
                     type="submit"
                     disabled={submitting}
+                    onClick={() => setFeedback(null)}
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.98 }}
                     className="gold-btn min-h-12 w-full cursor-pointer gap-2 border-0 disabled:cursor-not-allowed disabled:opacity-70"
