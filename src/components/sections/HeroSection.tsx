@@ -82,11 +82,11 @@ export function HeroSection() {
 
       <div className="mx-auto w-full max-w-7xl">
         <ScrollReveal className="mx-auto flex max-w-5xl flex-col items-center text-center">
-          <div className="relative mb-5 grid size-20 place-items-center overflow-hidden rounded-full ring-1 ring-[#D4AF37]/30 shadow-[0_10px_35px_rgba(212,175,55,0.18)] sm:size-24">
+          <div className="relative mb-8 grid size-40 place-items-center overflow-hidden rounded-full ring-1 ring-[#D4AF37]/30 shadow-[0_10px_35px_rgba(212,175,55,0.18)] sm:size-48 md:size-64">
             <Image
               src="/images/club-logo.png"
-              width={96}
-              height={96}
+              width={256}
+              height={256}
               priority
               alt="شعار نادي صُنّاع المحتوى - تلمسان"
               className="aspect-square size-full rounded-full object-contain"
@@ -98,7 +98,7 @@ export function HeroSection() {
             />
           </div>
 
-          <h1 className="mt-7 text-balance text-4xl font-extrabold leading-[1.18] tracking-tight text-[#F8FAFC] sm:text-6xl lg:text-7xl">
+          <h1 className="text-balance text-4xl font-extrabold leading-[1.18] tracking-tight text-[#F8FAFC] sm:text-6xl lg:text-7xl">
             نبدع بمسؤولية،
             <br className="hidden sm:block" />
             <span className="gold-gradient-text"> نؤثر بإيجابية، نصنع التغيير</span>
