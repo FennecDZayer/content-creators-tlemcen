@@ -7,7 +7,9 @@ import { CheckCircle2, LoaderCircle, Send, TriangleAlert } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 import { GlowCard, ScrollReveal } from "@/components/ui/MotionPrimitives";
 
-const requestTypes = [
+type RequestType = "join_club" | "national_network" | "production_service" | "initiative";
+
+const requestTypes: Array<{ value: RequestType; label: string }> = [
   { value: "join_club", label: "الانضمام للنادي" },
   { value: "national_network", label: "التسجيل في الشبكة الوطنية" },
   { value: "production_service", label: "طلب خدمة إنتاج أو تعاون إعلامي" },
@@ -35,7 +37,7 @@ const specialties = [
 ];
 
 export function PortalSection() {
-  const [requestType, setRequestType] = useState("join_club");
+  const [requestType, setRequestType] = useState<RequestType>("join_club");
   const [submitting, setSubmitting] = useState(false);
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -77,17 +79,6 @@ export function PortalSection() {
       return;
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    if (!supabaseUrl || !supabaseAnonKey) {
-      setFeedback({
-        type: "error",
-        message: "تعذر إرسال الطلب حالياً لأن إعدادات Supabase غير متوفرة. يرجى المحاولة لاحقاً.",
-      });
-      return;
-    }
-
     const payload = {
       full_name: String(form.get("full_name") || "").trim().slice(0, 120),
       member_email: String(form.get("member_email") || "").trim().toLowerCase().slice(0, 254),
@@ -97,7 +88,7 @@ export function PortalSection() {
       portfolio_url: String(form.get("portfolio_url") || "").trim().slice(0, 500) || null,
       notes: String(form.get("notes") || "").trim().slice(0, 2000),
       request_type: requestType,
-      status: "pending",
+      status: "pending" as const,
     };
 
     if (!payload.full_name || !payload.member_email || !payload.wilaya || !payload.specialty || !payload.contact_info || !payload.notes) {
@@ -117,7 +108,24 @@ export function PortalSection() {
 
     setSubmitting(true);
     try {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (!supabaseUrl || !supabaseAnonKey) {
+        setFeedback({
+          type: "error",
+          message: "تعذر إرسال الطلب حالياً لأن إعدادات Supabase غير متوفرة. يرجى المحاولة لاحقاً.",
+        });
+        return;
+      }
+
       const supabase = createClient(supabaseUrl, supabaseAnonKey);
+      if (!supabase) {
+        setFeedback({
+          type: "error",
+          message: "تعذر إرسال الطلب حالياً. يرجى المحاولة لاحقاً.",
+        });
+        return;
+      }
       const { error } = await supabase.from("submissions").insert(payload);
 
       if (error) throw error;
@@ -309,16 +317,16 @@ export function PortalSection() {
                       className="mt-1 size-4 shrink-0 accent-[#D4AF37]"
                     />
                     <span>
-                      أوافق على معالجة بياناتي وفقًا لـ{" "}
+                      أوافق على{" "}
                       <Link
-                        href="/privacy-policy"
+                        href="/privacy"
                         target="_blank"
                         rel="noreferrer"
                         className="font-bold text-[#F3D06B] underline decoration-[#D4AF37]/50 underline-offset-4 hover:text-[#F8E59A]"
                       >
                         سياسة الخصوصية
-                      </Link>
-                      .
+                      </Link>{" "}
+                      وأسمح للنادي بمعالجة بياناتي للتواصل وتنظيم العضوية.
                     </span>
                   </label>
                 </div>

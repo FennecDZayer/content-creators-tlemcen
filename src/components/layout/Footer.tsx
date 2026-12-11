@@ -5,14 +5,15 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 const quickLinks = [
-	{ label: "الرئيسية", href: "#hero" },
-	{ label: "من نحن", href: "#about" },
-	{ label: "أعمال الأعضاء", href: "#member-works" },
-	{ label: "المنافسات والنشاطات", href: "#competitions" },
-	{ label: "الشبكة الوطنية", href: "#network" },
-	{ label: "الأخبار والورشات", href: "#news" },
-	{ label: "التسجيل والتعاون", href: "#portal" },
+	{ label: "الرئيسية", href: "/#hero" },
+	{ label: "من نحن", href: "/#about" },
+	{ label: "أعمال الأعضاء", href: "/#member-works" },
+	{ label: "المنافسات والنشاطات", href: "/#competitions" },
+	{ label: "الشبكة الوطنية", href: "/#network" },
+	{ label: "الأخبار والورشات", href: "/#news" },
+	{ label: "التسجيل والتعاون", href: "/#portal" },
 	{ label: "دخول الأعضاء", href: "/login" },
+	{ label: "سياسة الخصوصية", href: "/privacy" },
 ];
 
 export function Footer() {

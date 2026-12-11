@@ -6,12 +6,12 @@ import { LogIn, Menu, X } from "lucide-react";
 import Image from "next/image";
 
 const links = [
-	{ label: "الرئيسية", href: "#hero" },
-	{ label: "من نحن", href: "#about" },
-	{ label: "معرض الأعمال", href: "#portfolio" },
-	{ label: "الشبكة الوطنية", href: "#network" },
-	{ label: "الأخبار والورشات", href: "#news" },
-	{ label: "عن الجمعية", href: "#association" },
+	{ label: "الرئيسية", href: "/#hero" },
+	{ label: "من نحن", href: "/#about" },
+	{ label: "معرض الأعمال", href: "/#portfolio" },
+	{ label: "الشبكة الوطنية", href: "/#network" },
+	{ label: "الأخبار والورشات", href: "/#news" },
+	{ label: "عن الجمعية", href: "/#association" },
 ];
 
 export function Navbar() {
@@ -36,7 +36,7 @@ export function Navbar() {
 				}`}
 			>
 				<a
-					href="#hero"
+					href="/#hero"
 					className="group flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60"
 					aria-label="الانتقال إلى الرئيسية"
 				>
@@ -81,7 +81,7 @@ export function Navbar() {
 						دخول الأعضاء
 					</a>
 					<a
-						href="#portal"
+						href="/#portal"
 						className="gold-btn rounded-xl px-4 py-2.5 text-sm transition-all duration-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/70"
 					>
 						انضم أو تعاون معنا
@@ -128,7 +128,7 @@ export function Navbar() {
 								دخول الأعضاء
 							</a>
 							<a
-								href="#portal"
+								href="/#portal"
 								onClick={() => setOpen(false)}
 								className="gold-btn rounded-xl px-4 py-3 text-sm"
 							>
