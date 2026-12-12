@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -10,7 +10,7 @@ import { getSupabaseClient, type SubmissionRow } from "@/lib/supabase";
 import { MemberWorksManager } from "@/components/member/MemberWorksManager";
 
 type ViewMode = "login" | "forum";
-type AuthMode = "password" | "signup" | "magic";
+type AuthMode = "password" | "signup" | "magic" | "forgot" | "update_password";
 type PortalState = "loading" | "signed_out" | "sending" | "sent" | "approved" | "pending" | "rejected" | "not_found" | "error";
 type MemberApplication = {
   full_name: string | null;
@@ -39,10 +39,15 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
   const [competitionParam, setCompetitionParam] = useState<string | null>(null);
   const [portalState, setPortalState] = useState<PortalState>(supabase ? "loading" : "error");
   const [application, setApplication] = useState<MemberApplication | null>(null);
+  const isPasswordRecoveryRef = useRef(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setCompetitionParam(params.get("competition"));
+    if (params.get("mode") === "reset" || (typeof window !== "undefined" && window.location.hash.includes("type=recovery"))) {
+      isPasswordRecoveryRef.current = true;
+      setAuthMode("update_password");
+    }
   }, []);
 
   const checkApproval = useCallback(async (session: Session) => {
@@ -81,7 +86,7 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
         request_type: approvedApplication.request_type,
       });
       setPortalState("approved");
-      if (mode === "login") router.replace("/forum");
+      if (mode === "login" && !isPasswordRecoveryRef.current) router.replace("/forum");
       return;
     }
 
@@ -114,7 +119,12 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
       }
     });
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === "PASSWORD_RECOVERY") {
+        isPasswordRecoveryRef.current = true;
+        setAuthMode("update_password");
+        setAuthFeedback(null);
+      }
       if (nextSession) {
         void checkApproval(nextSession);
       } else {
@@ -134,9 +144,12 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
     if (message.includes("email not confirmed")) {
       return "يرجى تأكيد بريدك الإلكتروني أولاً";
     }
+    if (message.includes("same password")) {
+      return "يرجى اختيار كلمة مرور مختلفة عن السابقة";
+    }
     return signup
       ? "تعذر إنشاء الحساب الآن. يرجى المحاولة لاحقاً."
-      : "تعذر تسجيل الدخول الآن. تحقق من البيانات وحاول مرة أخرى.";
+      : "تعذر إتمام العملية الآن. تحقق من البيانات وحاول مرة أخرى.";
   };
 
   const signInWithMagicLink = async (event: FormEvent<HTMLFormElement>) => {
@@ -235,6 +248,74 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
     });
   };
 
+  const resetPasswordForEmail = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!supabase) {
+      setPortalState("error");
+      return;
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return;
+
+    setAuthBusy(true);
+    setAuthFeedback(null);
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+      redirectTo: `${window.location.origin}/login?mode=reset`,
+    });
+    setAuthBusy(false);
+
+    if (error) {
+      setAuthFeedback({ type: "error", message: getAuthErrorMessage(error) });
+    } else {
+      setAuthFeedback({
+        type: "success",
+        message: "تم إرسال رابط تعيين كلمة المرور إلى بريدك الإلكتروني. تفقد صندوق الوارد أو الرسائل غير المرغوب فيها واضغط على الرابط لإكمال العملية.",
+      });
+    }
+  };
+
+  const updateUserPassword = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!supabase) {
+      setPortalState("error");
+      return;
+    }
+
+    if (password.length < 8) {
+      setAuthFeedback({ type: "error", message: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل." });
+      return;
+    }
+    if (password !== confirmPassword) {
+      setAuthFeedback({ type: "error", message: "كلمتا المرور غير متطابقتين." });
+      return;
+    }
+
+    setAuthBusy(true);
+    setAuthFeedback(null);
+    const { error } = await supabase.auth.updateUser({ password });
+    setAuthBusy(false);
+
+    if (error) {
+      setAuthFeedback({ type: "error", message: getAuthErrorMessage(error) });
+    } else {
+      setPassword("");
+      setConfirmPassword("");
+      isPasswordRecoveryRef.current = false;
+      setAuthFeedback({
+        type: "success",
+        message: "تم تعيين كلمة المرور بنجاح! جاري تحويلك إلى مساحة الأعضاء...",
+      });
+      setTimeout(() => {
+        if (mode === "login") {
+          router.replace("/forum");
+        } else {
+          setAuthMode("password");
+        }
+      }, 1500);
+    }
+  };
+
   const signOut = async () => {
     if (!supabase) return;
     const { error } = await supabase.auth.signOut();
@@ -246,6 +327,8 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
     setPassword("");
     setConfirmPassword("");
     setAuthFeedback(null);
+    isPasswordRecoveryRef.current = false;
+    setAuthMode("password");
     setPortalState("signed_out");
   };
 
@@ -254,7 +337,14 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
     setAuthFeedback(null);
   };
 
-  const heading = mode === "forum" ? "مساحة الأعضاء" : "دخول الأعضاء";
+  const heading =
+    authMode === "update_password"
+      ? "تعيين كلمة المرور"
+      : authMode === "forgot"
+        ? "استعادة كلمة المرور"
+        : mode === "forum"
+          ? "مساحة الأعضاء"
+          : "دخول الأعضاء";
   const messages: Partial<Record<PortalState, string>> = {
     pending: "طلب العضوية الخاص بك قيد المراجعة. ستتمكن من دخول مساحة الأعضاء بعد قبول الطلب.",
     rejected: "نعتذر، تم رفض طلب العضوية. لا يمكن دخول مساحة الأعضاء بهذا الطلب.",
@@ -295,7 +385,55 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
           </p>
         ) : null}
 
-        {portalState === "approved" ? (
+        {authMode === "update_password" ? (
+          <div className="mt-6">
+            <div className="mb-4">
+              <p className="text-sm text-slate-300">
+                أدخل كلمة المرور الجديدة لحسابك أدناه ثم اضغط على حفظ.
+              </p>
+            </div>
+            <form onSubmit={updateUserPassword} className="grid gap-4">
+              <label className="grid gap-2 text-sm font-semibold">
+                كلمة المرور الجديدة
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  onInvalid={(event) => event.currentTarget.setCustomValidity("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.")}
+                  onInput={(event) => event.currentTarget.setCustomValidity("")}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60"
+                  placeholder="••••••••"
+                />
+              </label>
+              <label className="grid gap-2 text-sm font-semibold">
+                تأكيد كلمة المرور الجديدة
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى تأكيد كلمة المرور.")}
+                  onInput={(event) => event.currentTarget.setCustomValidity("")}
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60"
+                  placeholder="••••••••"
+                />
+              </label>
+              <button type="submit" disabled={authBusy} className="gold-btn h-12 rounded-xl disabled:opacity-60">
+                {authBusy ? "جارٍ حفظ كلمة المرور..." : "حفظ كلمة المرور"}
+              </button>
+            </form>
+            {authFeedback ? (
+              <p role={authFeedback.type === "error" ? "alert" : "status"} className={`mt-4 rounded-xl border px-4 py-3 text-sm leading-7 ${authFeedback.type === "error" ? "border-red-400/25 bg-red-400/10 text-red-200" : "border-[#10B981]/25 bg-[#10B981]/10 text-emerald-100"}`}>
+                {authFeedback.message}
+              </p>
+            ) : null}
+          </div>
+        ) : portalState === "approved" ? (
           <div className="mt-6 rounded-2xl border border-[#10B981]/30 bg-[#10B981]/10 p-5">
             <div className="flex items-center gap-2 text-emerald-200">
               <Sparkles size={18} />
@@ -377,9 +515,9 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
           </div>
         ) : null}
 
-        {mode === "login" && (portalState === "signed_out" || portalState === "sending") ? (
+        {mode === "login" && authMode !== "update_password" && (portalState === "signed_out" || portalState === "sending") ? (
           <div className="mt-6">
-            {authMode !== "magic" ? (
+            {authMode === "password" || authMode === "signup" ? (
               <div className="mb-5 grid grid-cols-2 rounded-xl border border-[#D4AF37]/15 bg-[#071120]/45 p-1">
                 <button type="button" onClick={() => { setAuthMode("password"); setAuthFeedback(null); }} className={`min-h-10 rounded-lg text-sm font-bold transition ${authMode === "password" ? "bg-[#D4AF37] text-[#071120]" : "text-slate-300 hover:text-[#F3D06B]"}`}>
                   تسجيل الدخول
@@ -390,7 +528,24 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
               </div>
             ) : null}
 
-            {authMode === "magic" ? (
+            {authMode === "forgot" ? (
+              <div className="grid gap-4">
+                <div className="mb-1">
+                  <p className="text-xs text-slate-300">
+                    أدخل بريدك الإلكتروني المسجل وسنرسل لك رابطاً آمناً لتعيين كلمة مرور لحسابك.
+                  </p>
+                </div>
+                <form onSubmit={resetPasswordForEmail} className="grid gap-4">
+                  <label className="grid gap-2 text-sm font-semibold">
+                    البريد الإلكتروني
+                    <input type="email" required dir="ltr" autoComplete="email" onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال بريد إلكتروني صحيح.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={email} onChange={(event) => setEmail(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="name@example.com" />
+                  </label>
+                  <button type="submit" disabled={authBusy} className="gold-btn h-12 rounded-xl disabled:opacity-60">
+                    {authBusy ? "جارٍ إرسال الرابط..." : "إرسال رابط تعيين كلمة المرور"}
+                  </button>
+                </form>
+              </div>
+            ) : authMode === "magic" ? (
               <form onSubmit={signInWithMagicLink} className="grid gap-4">
                 <label className="grid gap-2 text-sm font-semibold">
                   البريد الإلكتروني
@@ -406,10 +561,21 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
                   البريد الإلكتروني
                   <input type="email" required dir="ltr" autoComplete="email" onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال بريد إلكتروني صحيح.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={email} onChange={(event) => setEmail(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="name@example.com" />
                 </label>
-                <label className="grid gap-2 text-sm font-semibold">
-                  كلمة المرور
+                <div className="grid gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold">كلمة المرور</span>
+                    {authMode === "password" ? (
+                      <button
+                        type="button"
+                        onClick={() => { setAuthMode("forgot"); setAuthFeedback(null); }}
+                        className="text-xs font-semibold text-[#F3D06B] underline decoration-[#D4AF37]/40 underline-offset-4 hover:text-amber-300"
+                      >
+                        نسيت كلمة المرور؟
+                      </button>
+                    ) : null}
+                  </div>
                   <input type="password" required minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} onInvalid={(event) => event.currentTarget.setCustomValidity("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="••••••••" />
-                </label>
+                </div>
                 {authMode === "signup" ? (
                   <label className="grid gap-2 text-sm font-semibold">
                     تأكيد كلمة المرور
@@ -428,15 +594,17 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
               </p>
             ) : null}
 
-            {authMode === "magic" ? (
-              <button type="button" onClick={() => { setAuthMode("password"); setAuthFeedback(null); }} className="mt-4 text-sm font-bold text-[#F3D06B] underline decoration-[#D4AF37]/50 underline-offset-4">
-                العودة إلى تسجيل الدخول بكلمة المرور
-              </button>
-            ) : (
-              <button type="button" onClick={() => { setAuthMode("magic"); setAuthFeedback(null); }} className="mt-4 text-sm font-semibold text-slate-300 underline decoration-slate-500 underline-offset-4 transition hover:text-[#F3D06B]">
-                الدخول برابط يصل إلى بريدي
-              </button>
-            )}
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {authMode === "forgot" || authMode === "magic" ? (
+                <button type="button" onClick={() => { setAuthMode("password"); setAuthFeedback(null); }} className="text-sm font-bold text-[#F3D06B] underline decoration-[#D4AF37]/50 underline-offset-4">
+                  العودة إلى تسجيل الدخول
+                </button>
+              ) : (
+                <button type="button" onClick={() => { setAuthMode("magic"); setAuthFeedback(null); }} className="text-sm font-semibold text-slate-300 underline decoration-slate-500 underline-offset-4 transition hover:text-[#F3D06B]">
+                  الدخول برابط يصل إلى بريدي
+                </button>
+              )}
+            </div>
           </div>
         ) : null}
 
