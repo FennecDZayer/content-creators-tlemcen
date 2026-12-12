@@ -10,6 +10,7 @@ import { getSupabaseClient, type SubmissionRow } from "@/lib/supabase";
 import { MemberWorksManager } from "@/components/member/MemberWorksManager";
 
 type ViewMode = "login" | "forum";
+type AuthMode = "password" | "signup" | "magic";
 type PortalState = "loading" | "signed_out" | "sending" | "sent" | "approved" | "pending" | "rejected" | "not_found" | "error";
 type MemberApplication = {
   full_name: string | null;
@@ -28,6 +29,11 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
   const router = useRouter();
   const supabase = getSupabaseClient();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [authMode, setAuthMode] = useState<AuthMode>(mode === "login" ? "password" : "magic");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authFeedback, setAuthFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [memberEmail, setMemberEmail] = useState<string | null>(null);
   const [competitionParam, setCompetitionParam] = useState<string | null>(null);
@@ -53,7 +59,7 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
       .from("submissions")
       .select("full_name,status,request_type,wilaya,specialty,portfolio_url")
       .eq("member_email", emailAddress.trim().toLowerCase())
-      .in("request_type", ["join_club", "national_network"])
+      .neq("request_type", "production_service")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -120,7 +126,20 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
     return () => authListener.subscription.unsubscribe();
   }, [checkApproval, supabase]);
 
-  const signIn = async (event: FormEvent<HTMLFormElement>) => {
+  const getAuthErrorMessage = (error: { message?: string; code?: string; status?: number }, signup = false) => {
+    const message = error.message?.toLowerCase() || "";
+    if (error.status === 429 || error.code === "over_email_send_rate_limit" || message.includes("rate limit") || message.includes("rate_limit")) {
+      return "تم تجاوز عدد المحاولات، حاول بعد قليل";
+    }
+    if (message.includes("email not confirmed")) {
+      return "يرجى تأكيد بريدك الإلكتروني أولاً";
+    }
+    return signup
+      ? "تعذر إنشاء الحساب الآن. يرجى المحاولة لاحقاً."
+      : "تعذر تسجيل الدخول الآن. تحقق من البيانات وحاول مرة أخرى.";
+  };
+
+  const signInWithMagicLink = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!supabase) {
       setPortalState("error");
@@ -130,13 +149,90 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail) return;
 
-    setPortalState("sending");
+    setAuthBusy(true);
+    setAuthFeedback(null);
     const { error } = await supabase.auth.signInWithOtp({
       email: normalizedEmail,
       options: { emailRedirectTo: `${window.location.origin}/forum` },
     });
+    setAuthBusy(false);
 
-    setPortalState(error ? "error" : "sent");
+    setAuthFeedback(error
+      ? { type: "error", message: getAuthErrorMessage(error) }
+      : { type: "success", message: "تم إرسال رابط الدخول إلى بريدك الإلكتروني. افتح الرابط من نفس الجهاز لإكمال الدخول." });
+  };
+
+  const signInWithPassword = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!supabase) {
+      setPortalState("error");
+      return;
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return;
+
+    if (password.length < 8) {
+      setAuthFeedback({ type: "error", message: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل." });
+      return;
+    }
+
+    setAuthBusy(true);
+    setAuthFeedback(null);
+    const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
+    setAuthBusy(false);
+
+    if (error) {
+      setAuthFeedback({ type: "error", message: getAuthErrorMessage(error) });
+    } else {
+      setPassword("");
+      setConfirmPassword("");
+    }
+  };
+
+  const signUpWithPassword = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!supabase) {
+      setPortalState("error");
+      return;
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return;
+
+    if (password.length < 8) {
+      setAuthFeedback({ type: "error", message: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل." });
+      return;
+    }
+    if (password !== confirmPassword) {
+      setAuthFeedback({ type: "error", message: "كلمتا المرور غير متطابقتين." });
+      return;
+    }
+
+    setAuthBusy(true);
+    setAuthFeedback(null);
+    const { data, error } = await supabase.auth.signUp({
+      email: normalizedEmail,
+      password,
+      options: { emailRedirectTo: `${window.location.origin}/forum` },
+    });
+
+    if (!error && data.session) {
+      await supabase.auth.signOut();
+    }
+    setAuthBusy(false);
+
+    if (error) {
+      setAuthFeedback({ type: "error", message: getAuthErrorMessage(error, true) });
+      return;
+    }
+
+    setPassword("");
+    setConfirmPassword("");
+    setAuthFeedback({
+      type: "success",
+      message: "تم إنشاء الحساب. أرسلنا رسالة تأكيد إلى بريدك، افتح الرابط ثم سجّل الدخول.",
+    });
   };
 
   const signOut = async () => {
@@ -147,12 +243,19 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
       return;
     }
     setApplication(null);
+    setPassword("");
+    setConfirmPassword("");
+    setAuthFeedback(null);
     setPortalState("signed_out");
+  };
+
+  const handleAuthModeSwitch = () => {
+    setAuthMode((prev) => (prev === "password" ? "magic" : "password"));
+    setAuthFeedback(null);
   };
 
   const heading = mode === "forum" ? "مساحة الأعضاء" : "دخول الأعضاء";
   const messages: Partial<Record<PortalState, string>> = {
-    sent: "تم إرسال رابط الدخول إلى بريدك الإلكتروني. افتح الرابط من نفس الجهاز لإكمال الدخول.",
     pending: "طلب العضوية الخاص بك قيد المراجعة. ستتمكن من دخول مساحة الأعضاء بعد قبول الطلب.",
     rejected: "نعتذر، تم رفض طلب العضوية. لا يمكن دخول مساحة الأعضاء بهذا الطلب.",
     not_found: "لا يوجد طلب تسجيل مرتبط بهذا البريد الإلكتروني. سجّل من الصفحة الرئيسية أولاً باستخدام البريد نفسه.",
@@ -274,24 +377,83 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
           </div>
         ) : null}
 
-        {portalState === "signed_out" || portalState === "sending" ? (
-          <form onSubmit={signIn} className="mt-6 grid gap-4">
+        {mode === "login" && (portalState === "signed_out" || portalState === "sending") ? (
+          <div className="mt-6">
+            {authMode !== "magic" ? (
+              <div className="mb-5 grid grid-cols-2 rounded-xl border border-[#D4AF37]/15 bg-[#071120]/45 p-1">
+                <button type="button" onClick={() => { setAuthMode("password"); setAuthFeedback(null); }} className={`min-h-10 rounded-lg text-sm font-bold transition ${authMode === "password" ? "bg-[#D4AF37] text-[#071120]" : "text-slate-300 hover:text-[#F3D06B]"}`}>
+                  تسجيل الدخول
+                </button>
+                <button type="button" onClick={() => { setAuthMode("signup"); setAuthFeedback(null); }} className={`min-h-10 rounded-lg text-sm font-bold transition ${authMode === "signup" ? "bg-[#D4AF37] text-[#071120]" : "text-slate-300 hover:text-[#F3D06B]"}`}>
+                  إنشاء حساب
+                </button>
+              </div>
+            ) : null}
+
+            {authMode === "magic" ? (
+              <form onSubmit={signInWithMagicLink} className="grid gap-4">
+                <label className="grid gap-2 text-sm font-semibold">
+                  البريد الإلكتروني
+                  <input type="email" required dir="ltr" autoComplete="email" onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال بريد إلكتروني صحيح.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={email} onChange={(event) => setEmail(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="name@example.com" />
+                </label>
+                <button type="submit" disabled={authBusy} className="gold-btn h-12 rounded-xl disabled:opacity-60">
+                  {authBusy ? "جارٍ إرسال الرابط..." : "إرسال رابط الدخول"}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={authMode === "signup" ? signUpWithPassword : signInWithPassword} className="grid gap-4">
+                <label className="grid gap-2 text-sm font-semibold">
+                  البريد الإلكتروني
+                  <input type="email" required dir="ltr" autoComplete="email" onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال بريد إلكتروني صحيح.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={email} onChange={(event) => setEmail(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="name@example.com" />
+                </label>
+                <label className="grid gap-2 text-sm font-semibold">
+                  كلمة المرور
+                  <input type="password" required minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} onInvalid={(event) => event.currentTarget.setCustomValidity("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="••••••••" />
+                </label>
+                {authMode === "signup" ? (
+                  <label className="grid gap-2 text-sm font-semibold">
+                    تأكيد كلمة المرور
+                    <input type="password" required minLength={8} autoComplete="new-password" onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى تأكيد كلمة المرور.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="••••••••" />
+                  </label>
+                ) : null}
+                <button type="submit" disabled={authBusy} className="gold-btn h-12 rounded-xl disabled:opacity-60">
+                  {authBusy ? (authMode === "signup" ? "جارٍ إنشاء الحساب..." : "جارٍ تسجيل الدخول...") : (authMode === "signup" ? "إنشاء حساب" : "تسجيل الدخول")}
+                </button>
+              </form>
+            )}
+
+            {authFeedback ? (
+              <p role={authFeedback.type === "error" ? "alert" : "status"} className={`mt-4 rounded-xl border px-4 py-3 text-sm leading-7 ${authFeedback.type === "error" ? "border-red-400/25 bg-red-400/10 text-red-200" : "border-[#10B981]/25 bg-[#10B981]/10 text-emerald-100"}`}>
+                {authFeedback.message}
+              </p>
+            ) : null}
+
+            {authMode === "magic" ? (
+              <button type="button" onClick={() => { setAuthMode("password"); setAuthFeedback(null); }} className="mt-4 text-sm font-bold text-[#F3D06B] underline decoration-[#D4AF37]/50 underline-offset-4">
+                العودة إلى تسجيل الدخول بكلمة المرور
+              </button>
+            ) : (
+              <button type="button" onClick={() => { setAuthMode("magic"); setAuthFeedback(null); }} className="mt-4 text-sm font-semibold text-slate-300 underline decoration-slate-500 underline-offset-4 transition hover:text-[#F3D06B]">
+                الدخول برابط يصل إلى بريدي
+              </button>
+            )}
+          </div>
+        ) : null}
+
+        {mode === "forum" && (portalState === "signed_out" || portalState === "sending") ? (
+          <form onSubmit={signInWithMagicLink} className="mt-6 grid gap-4">
             <label className="grid gap-2 text-sm font-semibold">
               البريد الإلكتروني المستخدم في طلب العضوية
-              <input
-                type="email"
-                required
-                onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال بريد إلكتروني صحيح.")}
-                onInput={(event) => event.currentTarget.setCustomValidity("")}
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 outline-none focus:border-[#D4AF37]/60"
-                placeholder="name@example.com"
-              />
+              <input type="email" required dir="ltr" autoComplete="email" onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال بريد إلكتروني صحيح.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={email} onChange={(event) => setEmail(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="name@example.com" />
             </label>
-            <button type="submit" disabled={portalState === "sending"} className="gold-btn h-12 rounded-xl disabled:opacity-60">
-              {portalState === "sending" ? "جارٍ إرسال رابط الدخول..." : "إرسال رابط الدخول"}
+            <button type="submit" disabled={authBusy} className="gold-btn h-12 rounded-xl disabled:opacity-60">
+              {authBusy ? "جارٍ إرسال الرابط..." : "إرسال رابط الدخول"}
             </button>
+            {authFeedback ? (
+              <p role={authFeedback.type === "error" ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-sm leading-7 ${authFeedback.type === "error" ? "border-red-400/25 bg-red-400/10 text-red-200" : "border-[#10B981]/25 bg-[#10B981]/10 text-emerald-100"}`}>
+                {authFeedback.message}
+              </p>
+            ) : null}
           </form>
         ) : null}
 
@@ -312,10 +474,7 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <button
               type="button"
-              onClick={() => {
-                setApplication(null);
-                setPortalState("signed_out");
-              }}
+              onClick={() => { setApplication(null); setPassword(""); setConfirmPassword(""); setAuthFeedback(null); setPortalState("signed_out"); }}
               className="text-sm font-semibold text-slate-300 underline decoration-slate-500 underline-offset-4 hover:text-[#F3D06B]"
             >
               تجربة بريد إلكتروني آخر

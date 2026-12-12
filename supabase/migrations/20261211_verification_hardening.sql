@@ -56,5 +56,6 @@ create policy "member_works_storage_owner_delete"
   on storage.objects for delete to authenticated
   using (
     bucket_id = 'member-works'
+    and owner_id = (select auth.uid()::text)
     and public.is_approved_member()
   );

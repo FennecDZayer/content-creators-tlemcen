@@ -55,23 +55,6 @@ create index if not exists idx_member_works_email
 create index if not exists idx_member_works_competition
   on public.member_works (competition_id);
 
--- Helper: verifies the signed-in user has an approved club or national-network membership
-create or replace function public.is_approved_member()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select exists (
-    select 1
-    from public.submissions
-    where lower(member_email) = lower((select auth.jwt() ->> 'email'))
-      and request_type in ('join_club', 'national_network')
-      and status = 'approved'
-  );
-$$;
-
 alter table public.activities_competitions enable row level security;
 alter table public.member_works enable row level security;
 
