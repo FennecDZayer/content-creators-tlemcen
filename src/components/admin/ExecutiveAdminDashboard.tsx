@@ -3,12 +3,13 @@
 import Image from "next/image";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { BarChart3, CalendarDays, Check, FileText, FolderKanban, LogOut, Users } from "lucide-react";
+import { BarChart3, CalendarDays, Check, FileText, FolderKanban, LogOut, MessageSquare, Users } from "lucide-react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseClient, type ActivityCompetitionRow, type MemberWorkRow } from "@/lib/supabase";
 import { AdminMembersTab, type AdminSubmission } from "./AdminMembersTab";
 import { AdminWorksTab } from "./AdminWorksTab";
 import { AdminCompetitionsTab } from "./AdminCompetitionsTab";
+import { AdminChatTab } from "./AdminChatTab";
 
 export function ExecutiveAdminDashboard() {
   const supabase = getSupabaseClient() as SupabaseClient<any> | null;
@@ -23,6 +24,7 @@ export function ExecutiveAdminDashboard() {
   const [submissions, setSubmissions] = useState<AdminSubmission[]>([]);
   const [works, setWorks] = useState<MemberWorkRow[]>([]);
   const [events, setEvents] = useState<ActivityCompetitionRow[]>([]);
+  const [waitingConversationsCount, setWaitingConversationsCount] = useState(0);
   const [loadingData, setLoadingData] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -161,6 +163,7 @@ export function ExecutiveAdminDashboard() {
     { id: "members", label: "الأعضاء", icon: Users },
     { id: "works", label: "أعمال الأعضاء", icon: FolderKanban },
     { id: "events", label: "المنافسات والنشاطات", icon: CalendarDays },
+    { id: "messages", label: `الرسائل (${waitingConversationsCount})`, icon: MessageSquare },
   ];
 
   return (
@@ -173,6 +176,9 @@ export function ExecutiveAdminDashboard() {
         {activeTab === "members" ? <AdminMembersTab submissions={submissions} loading={loadingData} inputClass={inputClass} onSetStatus={setSubmissionStatus} onDelete={deleteSubmission} onNotify={notify} /> : null}
         {activeTab === "works" ? <AdminWorksTab works={works} inputClass={inputClass} onUpdateWork={updateWork} onDeleteWork={deleteWork} /> : null}
         {activeTab === "events" ? <AdminCompetitionsTab items={events} works={works} inputClass={inputClass} onSave={saveEvent} onTogglePublish={togglePublish} onDelete={deleteEvent} /> : null}
+        <div className={activeTab === "messages" ? "" : "hidden"}>
+          <AdminChatTab onWaitingCountChange={setWaitingConversationsCount} />
+        </div>
       </section>
     </main>
   );

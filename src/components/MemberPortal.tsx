@@ -8,6 +8,7 @@ import { ArrowRight, ExternalLink, LogOut, MessageSquare, Sparkles } from "lucid
 import type { Session } from "@supabase/supabase-js";
 import { getSupabaseClient, type SubmissionRow } from "@/lib/supabase";
 import { MemberWorksManager } from "@/components/member/MemberWorksManager";
+import { MemberChat } from "@/components/member/MemberChat";
 
 type ViewMode = "login" | "forum";
 type AuthMode = "password" | "magic" | "forgot" | "update_password";
@@ -39,6 +40,7 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
   const [competitionParam, setCompetitionParam] = useState<string | null>(null);
   const [portalState, setPortalState] = useState<PortalState>(supabase ? "loading" : "error");
   const [application, setApplication] = useState<MemberApplication | null>(null);
+  const [isMemberChatOpen, setIsMemberChatOpen] = useState(false);
   const isPasswordRecoveryRef = useRef(false);
 
   useEffect(() => {
@@ -403,6 +405,7 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
             ) : null}
           </div>
         ) : portalState === "approved" ? (
+          <>
           <div className="mt-6 rounded-2xl border border-[#10B981]/30 bg-[#10B981]/10 p-5">
             <div className="flex items-center gap-2 text-emerald-200">
               <Sparkles size={18} />
@@ -445,13 +448,26 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
                   الدخول إلى مساحة الأعضاء
                 </Link>
               ) : null}
-              <Link
-                href="/#portal"
-                className="gold-btn gap-2 rounded-xl px-4 py-2.5 text-sm"
-              >
-                <MessageSquare size={16} />
-                تواصل مباشر مع إدارة النادي
-              </Link>
+              {mode === "forum" ? (
+                <button
+                  type="button"
+                  onClick={() => setIsMemberChatOpen((open) => !open)}
+                  aria-expanded={isMemberChatOpen}
+                  aria-controls="member-admin-chat"
+                  className="gold-btn gap-2 rounded-xl px-4 py-2.5 text-sm"
+                >
+                  <MessageSquare size={16} />
+                  تواصل مباشر مع إدارة النادي
+                </button>
+              ) : (
+                <Link
+                  href="/#portal"
+                  className="gold-btn gap-2 rounded-xl px-4 py-2.5 text-sm"
+                >
+                  <MessageSquare size={16} />
+                  تواصل مباشر مع إدارة النادي
+                </Link>
+              )}
               {application?.portfolio_url ? (
                 <a
                   href={application.portfolio_url}
@@ -482,6 +498,13 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
               />
             ) : null}
           </div>
+          {mode === "forum" && isMemberChatOpen && memberEmail ? (
+            <MemberChat
+              memberEmail={memberEmail}
+              memberName={application?.full_name || "عضو النادي"}
+            />
+          ) : null}
+          </>
         ) : null}
 
         {mode === "login" && authMode !== "update_password" && (portalState === "signed_out" || portalState === "sending") ? (

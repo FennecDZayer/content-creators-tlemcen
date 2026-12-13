@@ -89,6 +89,24 @@ export type MemberWorkRow = {
   updated_at: string;
 };
 
+export type ConversationRow = {
+  id: string;
+  member_email: string;
+  member_name: string;
+  created_at: string;
+  last_message_at: string | null;
+  last_sender_role: "member" | "admin" | null;
+};
+
+export type MessageRow = {
+  id: string;
+  conversation_id: string;
+  sender_role: "member" | "admin";
+  sender_user_id: string | null;
+  body: string;
+  created_at: string;
+};
+
 export type PublicNetworkCreatorRow = {
   id: string;
   full_name: string | null;
@@ -116,25 +134,42 @@ export type PublicMemberWorkRow = {
 export type Database = {
   public: {
     Tables: {
-      submissions: { Row: SubmissionRow; Insert: Omit<SubmissionRow, "id" | "created_at"> & { id?: string; created_at?: string }; Update: Partial<SubmissionRow> };
-      projects: { Row: ProjectRow; Insert: Omit<ProjectRow, "id" | "created_at"> & { id?: string; created_at?: string }; Update: Partial<ProjectRow> };
-      news_workshops: { Row: NewsWorkshopRow; Insert: Omit<NewsWorkshopRow, "id" | "created_at"> & { id?: string; created_at?: string }; Update: Partial<NewsWorkshopRow> };
-      site_stats: { Row: SiteStatsRow; Insert: Partial<SiteStatsRow> & Pick<SiteStatsRow, "id">; Update: Partial<SiteStatsRow> };
+      submissions: { Row: SubmissionRow; Insert: Omit<SubmissionRow, "id" | "created_at"> & { id?: string; created_at?: string }; Update: Partial<SubmissionRow>; Relationships: [] };
+      projects: { Row: ProjectRow; Insert: Omit<ProjectRow, "id" | "created_at"> & { id?: string; created_at?: string }; Update: Partial<ProjectRow>; Relationships: [] };
+      news_workshops: { Row: NewsWorkshopRow; Insert: Omit<NewsWorkshopRow, "id" | "created_at"> & { id?: string; created_at?: string }; Update: Partial<NewsWorkshopRow>; Relationships: [] };
+      site_stats: { Row: SiteStatsRow; Insert: Partial<SiteStatsRow> & Pick<SiteStatsRow, "id">; Update: Partial<SiteStatsRow>; Relationships: [] };
       activities_competitions: {
         Row: ActivityCompetitionRow;
         Insert: Omit<ActivityCompetitionRow, "id" | "created_at" | "updated_at"> & { id?: string; created_at?: string; updated_at?: string };
         Update: Partial<ActivityCompetitionRow>;
+        Relationships: [];
       };
       member_works: {
         Row: MemberWorkRow;
         Insert: Omit<MemberWorkRow, "id" | "created_at" | "updated_at"> & { id?: string; created_at?: string; updated_at?: string };
         Update: Partial<MemberWorkRow>;
+        Relationships: [];
+      };
+      conversations: {
+        Row: ConversationRow;
+        Insert: Pick<ConversationRow, "member_email" | "member_name"> &
+          Partial<Omit<ConversationRow, "member_email" | "member_name">>;
+        Update: Partial<ConversationRow>;
+        Relationships: [];
+      };
+      messages: {
+        Row: MessageRow;
+        Insert: Pick<MessageRow, "conversation_id" | "sender_role" | "body"> &
+          Partial<Pick<MessageRow, "id" | "sender_user_id" | "created_at">>;
+        Update: Partial<MessageRow>;
+        Relationships: [];
       };
     };
     Views: {
-      public_network_creators: { Row: PublicNetworkCreatorRow };
-      public_member_works: { Row: PublicMemberWorkRow };
+      public_network_creators: { Row: PublicNetworkCreatorRow; Relationships: [] };
+      public_member_works: { Row: PublicMemberWorkRow; Relationships: [] };
     };
+    Functions: Record<string, never>;
   };
 };
 
