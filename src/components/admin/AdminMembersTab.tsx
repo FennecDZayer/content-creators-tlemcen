@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarDays, Check, Copy, Download, Eye, ExternalLink, Mail, Search, Trash2, X } from "lucide-react";
+import { CalendarDays, Check, Copy, Download, Eye, ExternalLink, Mail, Phone, Search, Trash2, X } from "lucide-react";
 import { ALGERIA_WILAYAS } from "@/lib/constants";
 
 export type AdminSubmission = {
@@ -26,11 +26,23 @@ const requestTypeLabels: Record<string, string> = {
   initiative: "مبادرة مشتركة",
 };
 
-const statusLabels: Record<string, string> = {
+const membershipStatusLabels: Record<string, string> = {
   pending: "قيد المراجعة",
   approved: "مقبول",
   rejected: "مرفوض",
 };
+
+const serviceStatusLabels: Record<string, string> = {
+  pending: "جديد",
+  approved: "تم التواصل",
+  rejected: "مغلق",
+};
+
+const isServiceRequest = (requestType?: string) =>
+  requestType === "production_service" || requestType === "initiative";
+
+const getStatusLabel = (status: string, requestType?: string) =>
+  (isServiceRequest(requestType) ? serviceStatusLabels : membershipStatusLabels)[status] || status;
 
 const statusBadgeStyle: Record<string, string> = {
   pending: "border-[#F3D06B]/35 bg-[#D4AF37]/15 text-[#F3D06B]",
@@ -61,6 +73,14 @@ export function AdminMembersTab({
   const [wilayaFilter, setWilayaFilter] = useState("الكل");
   const [selected, setSelected] = useState<AdminSubmission | null>(null);
 
+  const getStatusFilterLabel = (status: string) => {
+    if (isServiceRequest(requestFilter)) return serviceStatusLabels[status];
+    if (requestFilter === "الكل") {
+      return `${membershipStatusLabels[status]} / ${serviceStatusLabels[status]}`;
+    }
+    return membershipStatusLabels[status];
+  };
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return submissions.filter((item) => {
@@ -88,7 +108,7 @@ export function AdminMembersTab({
       item.contact_info || "",
       item.portfolio_url || "",
       requestTypeLabels[item.request_type || ""] || item.request_type || "",
-      statusLabels[item.status || ""] || item.status || "",
+      getStatusLabel(item.status || "", item.request_type),
       item.notes || "",
       item.created_at ? new Date(item.created_at).toLocaleDateString("ar-DZ") : "",
     ]);
@@ -144,9 +164,9 @@ export function AdminMembersTab({
           الحالة
           <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className={inputClass}>
             <option value="الكل">الكل</option>
-            <option value="pending">قيد المراجعة</option>
-            <option value="approved">مقبول</option>
-            <option value="rejected">مرفوض</option>
+            <option value="pending">{getStatusFilterLabel("pending")}</option>
+            <option value="approved">{getStatusFilterLabel("approved")}</option>
+            <option value="rejected">{getStatusFilterLabel("rejected")}</option>
           </select>
         </label>
 
@@ -183,6 +203,21 @@ export function AdminMembersTab({
               >
                 <div>
                   <p className="font-bold text-[#F8FAFC]">{item.full_name || "بدون اسم"}</p>
+                  {isServiceRequest(item.request_type) ? (
+                    item.phone ? (
+                      <a
+                        href={`tel:${item.phone}`}
+                        title="اتصال هاتفي"
+                        className="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-[#10B981]/25 bg-[#10B981]/10 px-2.5 py-1 text-sm font-bold text-emerald-200"
+                        dir="ltr"
+                      >
+                        <Phone size={14} />
+                        {item.phone}
+                      </a>
+                    ) : (
+                      <p className="mt-1 text-sm font-semibold text-slate-400">رقم الهاتف: غير متوفر</p>
+                    )
+                  ) : null}
                   <p className="mt-1 break-all text-xs text-[#F3D06B]">{item.member_email || "بدون بريد إلكتروني"}</p>
                   <p className="mt-1 text-xs text-slate-400">{item.wilaya || "—"} • {item.specialty || "—"}</p>
                 </div>
@@ -195,7 +230,7 @@ export function AdminMembersTab({
 
                 <div>
                   <span className={`inline-block rounded-full border px-3 py-1 text-xs font-bold ${statusBadgeStyle[st] || statusBadgeStyle.pending}`}>
-                    {statusLabels[st] || st}
+                    {getStatusLabel(st, item.request_type)}
                   </span>
                 </div>
 
@@ -221,28 +256,28 @@ export function AdminMembersTab({
                   ) : null}
                   <button
                     type="button"
-                    title="قبول"
+                    title={isServiceRequest(item.request_type) ? "تم التواصل" : "قبول"}
                     onClick={() => void onSetStatus(item.id, "approved")}
                     className="grid size-9 place-items-center rounded-lg border border-[#10B981]/25 text-[#10B981] transition hover:bg-[#10B981]/10"
-                    aria-label="قبول"
+                    aria-label={isServiceRequest(item.request_type) ? "تم التواصل" : "قبول"}
                   >
                     <Check size={16} />
                   </button>
                   <button
                     type="button"
-                    title="قيد المراجعة"
+                    title={isServiceRequest(item.request_type) ? "جديد" : "قيد المراجعة"}
                     onClick={() => void onSetStatus(item.id, "pending")}
                     className="grid size-9 place-items-center rounded-lg border border-[#F3D06B]/25 text-[#F3D06B] transition hover:bg-[#D4AF37]/10"
-                    aria-label="قيد المراجعة"
+                    aria-label={isServiceRequest(item.request_type) ? "جديد" : "قيد المراجعة"}
                   >
                     <CalendarDays size={16} />
                   </button>
                   <button
                     type="button"
-                    title="رفض"
+                    title={isServiceRequest(item.request_type) ? "إغلاق الطلب" : "رفض"}
                     onClick={() => void onSetStatus(item.id, "rejected")}
                     className="grid size-9 place-items-center rounded-lg border border-red-400/25 text-red-300 transition hover:bg-red-400/10"
-                    aria-label="رفض"
+                    aria-label={isServiceRequest(item.request_type) ? "إغلاق الطلب" : "رفض"}
                   >
                     <X size={16} />
                   </button>
@@ -327,7 +362,7 @@ export function AdminMembersTab({
                 className="gold-btn flex-1 gap-1.5 rounded-xl px-4 py-2.5 text-xs"
               >
                 <Check size={14} />
-                قبول العضو
+                {isServiceRequest(selected.request_type) ? "تم التواصل" : "قبول العضو"}
               </button>
               <button
                 type="button"
@@ -337,7 +372,7 @@ export function AdminMembersTab({
                 }}
                 className="flex-1 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-2.5 text-xs font-bold text-red-200 hover:bg-red-400/20"
               >
-                رفض الطلب
+                {isServiceRequest(selected.request_type) ? "إغلاق الطلب" : "رفض الطلب"}
               </button>
             </div>
           </div>

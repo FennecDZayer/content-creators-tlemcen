@@ -64,7 +64,7 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
       .from("submissions")
       .select("full_name,status,request_type,wilaya,specialty,portfolio_url")
       .eq("member_email", emailAddress.trim().toLowerCase())
-      .neq("request_type", "production_service")
+      .not("request_type", "in", "(production_service,initiative)")
       .order("created_at", { ascending: false });
 
     if (error) {
