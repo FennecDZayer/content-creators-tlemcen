@@ -7,6 +7,7 @@ export type SubmissionRow = {
   wilaya: string | null;
   specialty: string | null;
   contact_info: string | null;
+  phone: string | null;
   portfolio_url: string | null;
   notes: string | null;
   request_type: "join_club" | "national_network" | "production_service" | "initiative" | null;

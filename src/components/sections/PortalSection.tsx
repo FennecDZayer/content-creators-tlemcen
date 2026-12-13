@@ -40,7 +40,16 @@ export function PortalSection() {
   const [requestType, setRequestType] = useState<RequestType>("join_club");
   const [submitting, setSubmitting] = useState(false);
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
+
+  const isMemberRegistration = requestType === "join_club" || requestType === "national_network";
+
+  const clearPasswordFields = () => {
+    setPassword("");
+    setConfirmPassword("");
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -65,6 +74,7 @@ export function PortalSection() {
       });
       formElement.reset();
       setConsentAccepted(false);
+      clearPasswordFields();
       return;
     }
 
@@ -85,14 +95,21 @@ export function PortalSection() {
       wilaya: String(form.get("wilaya") || "").trim().slice(0, 100),
       specialty: String(form.get("specialty") || "").trim().slice(0, 120),
       contact_info: String(form.get("contact_info") || "").trim().slice(0, 200),
+      phone: String(form.get("phone") || "").trim().slice(0, 30),
       portfolio_url: String(form.get("portfolio_url") || "").trim().slice(0, 500) || null,
       notes: String(form.get("notes") || "").trim().slice(0, 2000),
       request_type: requestType,
       status: "pending" as const,
     };
 
-    if (!payload.full_name || !payload.member_email || !payload.wilaya || !payload.specialty || !payload.contact_info || !payload.notes) {
-      setFeedback({ type: "error", message: "يرجى إدخال البريد الإلكتروني والنبذة، وإكمال جميع الحقول المطلوبة." });
+    if (!payload.full_name || !payload.member_email || !payload.wilaya || !payload.specialty || !payload.contact_info || !payload.phone || !payload.notes) {
+      setFeedback({ type: "error", message: "يرجى إدخال رقم الهاتف والبريد الإلكتروني والنبذة، وإكمال جميع الحقول المطلوبة." });
+      return;
+    }
+
+    const phoneDigits = payload.phone.replace(/\D/g, "");
+    if (!/^\+?[0-9 -]+$/.test(payload.phone) || phoneDigits.length < 9 || phoneDigits.length > 15) {
+      setFeedback({ type: "error", message: "يرجى إدخال رقم هاتف صحيح يتكون من 9 إلى 15 رقماً، ويقبل الأرقام والمسافات والشرطات ورمز + في البداية فقط." });
       return;
     }
 
@@ -103,7 +120,21 @@ export function PortalSection() {
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.member_email)) {
       setFeedback({ type: "error", message: "يرجى إدخال بريد إلكتروني صحيح لاستخدامه في دخول الأعضاء." });
+      clearPasswordFields();
       return;
+    }
+
+    if (isMemberRegistration) {
+      if (password.length < 8) {
+        setFeedback({ type: "error", message: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل." });
+        clearPasswordFields();
+        return;
+      }
+      if (password !== confirmPassword) {
+        setFeedback({ type: "error", message: "كلمتا المرور غير متطابقتين." });
+        clearPasswordFields();
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -130,10 +161,25 @@ export function PortalSection() {
 
       if (error) throw error;
 
-      setFeedback({
-        type: "success",
-        message: "تم استلام طلبك بنجاح. سيتواصل معك فريق نادي صنّاع المحتوى قريباً.",
-      });
+      if (isMemberRegistration) {
+        const { error: signUpError } = await supabase.auth.signUp({
+          email: payload.member_email,
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/forum` },
+        });
+
+        setFeedback({
+          type: "success",
+          message: signUpError
+            ? "تم استلام طلبك، لكن تعذر إنشاء الحساب الآن. يمكنك لاحقاً استعمال «نسيت كلمة المرور» من صفحة دخول الأعضاء."
+            : "تم استلام طلبك. أرسلنا رسالة تأكيد إلى بريدك، افتح الرابط لتأكيد حسابك. سيتواصل معك فريق النادي بعد مراجعة الطلب. إن كان لديك حساب سابق، استعمل «نسيت كلمة المرور» من صفحة دخول الأعضاء.",
+        });
+      } else {
+        setFeedback({
+          type: "success",
+          message: "تم استلام طلبك بنجاح. سيتواصل معك فريق نادي صنّاع المحتوى قريباً.",
+        });
+      }
       formElement.reset();
       setConsentAccepted(false);
       window.localStorage.setItem(cooldownKey, Date.now().toString());
@@ -155,6 +201,7 @@ export function PortalSection() {
             : "تعذر إرسال الطلب الآن. يرجى مراجعة البيانات والمحاولة مرة أخرى.",
       });
     } finally {
+      clearPasswordFields();
       setSubmitting(false);
     }
   };
@@ -291,17 +338,21 @@ export function PortalSection() {
                 </label>
 
                 <label className="grid gap-2 text-sm font-semibold text-slate-200">
-                  <span className="inline-flex items-center gap-1.5">
-                    رابط الأعمال أو الحساب <span className="text-xs font-normal text-slate-400">(اختياري)</span>
+                  <span className="inline-flex items-center gap-1">
+                    رقم الهاتف <span className="text-[#F3D06B]">*</span>
                   </span>
                   <input
-                    name="portfolio_url"
-                    type="url"
+                    name="phone"
+                    type="tel"
                     dir="ltr"
-                    onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال رابط صحيح يبدأ بـ http:// أو https:// أو ترك الحقل فارغاً.")}
+                    inputMode="tel"
+                    autoComplete="tel"
+                    required
+                    maxLength={30}
+                    onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال رقم هاتف صحيح يتكون من 9 إلى 15 رقماً، ويقبل الأرقام والمسافات والشرطات ورمز + في البداية فقط.")}
                     onInput={(event) => event.currentTarget.setCustomValidity("")}
                     className={`${inputClass} text-left`}
-                    placeholder="https://example.com"
+                    placeholder="+213 555 123 456"
                   />
                 </label>
 
@@ -319,6 +370,50 @@ export function PortalSection() {
                     placeholder="شاركنا فكرة مختصرة ومعلومات مفيدة..."
                   />
                 </label>
+
+                {isMemberRegistration ? (
+                  <>
+                    <label className="grid gap-2 text-sm font-semibold text-slate-200">
+                      <span className="inline-flex items-center gap-1">
+                        كلمة المرور <span className="text-[#F3D06B]">*</span>
+                      </span>
+                      <input
+                        name="password"
+                        type="password"
+                        dir="rtl"
+                        required
+                        minLength={8}
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(event) => setPassword(event.currentTarget.value)}
+                        onInvalid={(event) => event.currentTarget.setCustomValidity("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.")}
+                        onInput={(event) => event.currentTarget.setCustomValidity("")}
+                        className={inputClass}
+                        placeholder="••••••••"
+                      />
+                    </label>
+
+                    <label className="grid gap-2 text-sm font-semibold text-slate-200">
+                      <span className="inline-flex items-center gap-1">
+                        تأكيد كلمة المرور <span className="text-[#F3D06B]">*</span>
+                      </span>
+                      <input
+                        name="confirm_password"
+                        type="password"
+                        dir="rtl"
+                        required
+                        minLength={8}
+                        autoComplete="new-password"
+                        value={confirmPassword}
+                        onChange={(event) => setConfirmPassword(event.currentTarget.value)}
+                        onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى تأكيد كلمة المرور ومطابقتها.")}
+                        onInput={(event) => event.currentTarget.setCustomValidity("")}
+                        className={inputClass}
+                        placeholder="••••••••"
+                      />
+                    </label>
+                  </>
+                ) : null}
 
                 <div className="md:col-span-2">
                   <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#D4AF37]/15 bg-[#071120]/35 p-4 text-sm leading-7 text-slate-200 transition hover:border-[#D4AF37]/30">

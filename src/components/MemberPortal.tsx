@@ -10,7 +10,7 @@ import { getSupabaseClient, type SubmissionRow } from "@/lib/supabase";
 import { MemberWorksManager } from "@/components/member/MemberWorksManager";
 
 type ViewMode = "login" | "forum";
-type AuthMode = "password" | "signup" | "magic" | "forgot" | "update_password";
+type AuthMode = "password" | "magic" | "forgot" | "update_password";
 type PortalState = "loading" | "signed_out" | "sending" | "sent" | "approved" | "pending" | "rejected" | "not_found" | "error";
 type MemberApplication = {
   full_name: string | null;
@@ -136,7 +136,7 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
     return () => authListener.subscription.unsubscribe();
   }, [checkApproval, supabase]);
 
-  const getAuthErrorMessage = (error: { message?: string; code?: string; status?: number }, signup = false) => {
+  const getAuthErrorMessage = (error: { message?: string; code?: string; status?: number }) => {
     const message = error.message?.toLowerCase() || "";
     if (error.status === 429 || error.code === "over_email_send_rate_limit" || message.includes("rate limit") || message.includes("rate_limit")) {
       return "تم تجاوز عدد المحاولات، حاول بعد قليل";
@@ -147,9 +147,7 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
     if (message.includes("same password")) {
       return "يرجى اختيار كلمة مرور مختلفة عن السابقة";
     }
-    return signup
-      ? "تعذر إنشاء الحساب الآن. يرجى المحاولة لاحقاً."
-      : "تعذر إتمام العملية الآن. تحقق من البيانات وحاول مرة أخرى.";
+    return "تعذر إتمام العملية الآن. تحقق من البيانات وحاول مرة أخرى.";
   };
 
   const signInWithMagicLink = async (event: FormEvent<HTMLFormElement>) => {
@@ -201,51 +199,6 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
       setPassword("");
       setConfirmPassword("");
     }
-  };
-
-  const signUpWithPassword = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!supabase) {
-      setPortalState("error");
-      return;
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail) return;
-
-    if (password.length < 8) {
-      setAuthFeedback({ type: "error", message: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل." });
-      return;
-    }
-    if (password !== confirmPassword) {
-      setAuthFeedback({ type: "error", message: "كلمتا المرور غير متطابقتين." });
-      return;
-    }
-
-    setAuthBusy(true);
-    setAuthFeedback(null);
-    const { data, error } = await supabase.auth.signUp({
-      email: normalizedEmail,
-      password,
-      options: { emailRedirectTo: `${window.location.origin}/forum` },
-    });
-
-    if (!error && data.session) {
-      await supabase.auth.signOut();
-    }
-    setAuthBusy(false);
-
-    if (error) {
-      setAuthFeedback({ type: "error", message: getAuthErrorMessage(error, true) });
-      return;
-    }
-
-    setPassword("");
-    setConfirmPassword("");
-    setAuthFeedback({
-      type: "success",
-      message: "تم إنشاء الحساب. أرسلنا رسالة تأكيد إلى بريدك، افتح الرابط ثم سجّل الدخول.",
-    });
   };
 
   const resetPasswordForEmail = async (event: FormEvent<HTMLFormElement>) => {
@@ -517,17 +470,6 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
 
         {mode === "login" && authMode !== "update_password" && (portalState === "signed_out" || portalState === "sending") ? (
           <div className="mt-6">
-            {authMode === "password" || authMode === "signup" ? (
-              <div className="mb-5 grid grid-cols-2 rounded-xl border border-[#D4AF37]/15 bg-[#071120]/45 p-1">
-                <button type="button" onClick={() => { setAuthMode("password"); setAuthFeedback(null); }} className={`min-h-10 rounded-lg text-sm font-bold transition ${authMode === "password" ? "bg-[#D4AF37] text-[#071120]" : "text-slate-300 hover:text-[#F3D06B]"}`}>
-                  تسجيل الدخول
-                </button>
-                <button type="button" onClick={() => { setAuthMode("signup"); setAuthFeedback(null); }} className={`min-h-10 rounded-lg text-sm font-bold transition ${authMode === "signup" ? "bg-[#D4AF37] text-[#071120]" : "text-slate-300 hover:text-[#F3D06B]"}`}>
-                  إنشاء حساب
-                </button>
-              </div>
-            ) : null}
-
             {authMode === "forgot" ? (
               <div className="grid gap-4">
                 <div className="mb-1">
@@ -556,7 +498,7 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
                 </button>
               </form>
             ) : (
-              <form onSubmit={authMode === "signup" ? signUpWithPassword : signInWithPassword} className="grid gap-4">
+              <form onSubmit={signInWithPassword} className="grid gap-4">
                 <label className="grid gap-2 text-sm font-semibold">
                   البريد الإلكتروني
                   <input type="email" required dir="ltr" autoComplete="email" onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى إدخال بريد إلكتروني صحيح.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={email} onChange={(event) => setEmail(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="name@example.com" />
@@ -574,16 +516,10 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
                       </button>
                     ) : null}
                   </div>
-                  <input type="password" required minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} onInvalid={(event) => event.currentTarget.setCustomValidity("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="••••••••" />
+                  <input type="password" required minLength={8} autoComplete="current-password" onInvalid={(event) => event.currentTarget.setCustomValidity("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="••••••••" />
                 </div>
-                {authMode === "signup" ? (
-                  <label className="grid gap-2 text-sm font-semibold">
-                    تأكيد كلمة المرور
-                    <input type="password" required minLength={8} autoComplete="new-password" onInvalid={(event) => event.currentTarget.setCustomValidity("يرجى تأكيد كلمة المرور.")} onInput={(event) => event.currentTarget.setCustomValidity("")} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="h-12 w-full rounded-xl border border-[#D4AF37]/20 bg-[#071120]/65 px-4 text-left outline-none focus:border-[#D4AF37]/60" placeholder="••••••••" />
-                  </label>
-                ) : null}
                 <button type="submit" disabled={authBusy} className="gold-btn h-12 rounded-xl disabled:opacity-60">
-                  {authBusy ? (authMode === "signup" ? "جارٍ إنشاء الحساب..." : "جارٍ تسجيل الدخول...") : (authMode === "signup" ? "إنشاء حساب" : "تسجيل الدخول")}
+                  {authBusy ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
                 </button>
               </form>
             )}
@@ -591,6 +527,15 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
             {authFeedback ? (
               <p role={authFeedback.type === "error" ? "alert" : "status"} className={`mt-4 rounded-xl border px-4 py-3 text-sm leading-7 ${authFeedback.type === "error" ? "border-red-400/25 bg-red-400/10 text-red-200" : "border-[#10B981]/25 bg-[#10B981]/10 text-emerald-100"}`}>
                 {authFeedback.message}
+              </p>
+            ) : null}
+
+            {authMode === "password" ? (
+              <p className="mt-4 text-sm text-slate-300">
+                ليس لديك حساب؟{" "}
+                <Link href="/#portal" className="font-bold text-[#F3D06B] underline decoration-[#D4AF37]/50 underline-offset-4 hover:text-[#F8E59A]">
+                  قدّم طلب انضمام
+                </Link>
               </p>
             ) : null}
 

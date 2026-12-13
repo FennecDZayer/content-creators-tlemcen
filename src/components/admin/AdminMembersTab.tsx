@@ -11,6 +11,7 @@ export type AdminSubmission = {
   wilaya?: string;
   specialty?: string;
   contact_info?: string;
+  phone?: string;
   portfolio_url?: string;
   notes?: string;
   request_type?: string;
@@ -77,10 +78,11 @@ export function AdminMembersTab({
   }, [submissions, search, requestFilter, statusFilter, wilayaFilter]);
 
   const exportCsv = () => {
-    const headers = ["الاسم", "البريد الإلكتروني", "الولاية", "التخصص", "التواصل", "الأعمال", "النوع", "الحالة", "النص", "التاريخ"];
+    const headers = ["الاسم", "البريد الإلكتروني", "رقم الهاتف", "الولاية", "التخصص", "التواصل", "الأعمال", "النوع", "الحالة", "النص", "التاريخ"];
     const rows = filtered.map((item) => [
       item.full_name || "",
       item.member_email || "",
+      item.phone || "",
       item.wilaya || "",
       item.specialty || "",
       item.contact_info || "",
@@ -286,6 +288,7 @@ export function AdminMembersTab({
 
             <div className="mt-5 space-y-3 rounded-2xl border border-[#D4AF37]/15 bg-[#071120]/55 p-4 text-sm">
               <p><span className="text-slate-400">البريد الإلكتروني:</span> {selected.member_email || "غير متوفر"}</p>
+              <p dir="ltr"><span className="text-slate-400">رقم الهاتف:</span> {selected.phone || "غير متوفر"}</p>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p><span className="text-slate-400">وسيلة التواصل:</span> {selected.contact_info || "غير متوفر"}</p>
                 {selected.contact_info ? (
