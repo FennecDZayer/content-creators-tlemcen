@@ -164,13 +164,25 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
     setAuthFeedback(null);
     const { error } = await supabase.auth.signInWithOtp({
       email: normalizedEmail,
-      options: { emailRedirectTo: `${window.location.origin}/forum` },
+      options: {
+        emailRedirectTo: `${window.location.origin}/forum`,
+        shouldCreateUser: false,
+      },
     });
     setAuthBusy(false);
 
-    setAuthFeedback(error
-      ? { type: "error", message: getAuthErrorMessage(error) }
-      : { type: "success", message: "تم إرسال رابط الدخول إلى بريدك الإلكتروني. افتح الرابط من نفس الجهاز لإكمال الدخول." });
+    if (error) {
+      const message = error.message?.toLowerCase() || "";
+      if (error.status === 429 || error.code === "over_email_send_rate_limit" || message.includes("rate limit") || message.includes("rate_limit")) {
+        setAuthFeedback({ type: "error", message: "تم تجاوز عدد المحاولات، حاول بعد قليل" });
+        return;
+      }
+    }
+
+    setAuthFeedback({
+      type: "success",
+      message: "إن كان بريدك مسجلاً لدينا فستصلك رسالة تحتوي على رابط الدخول.",
+    });
   };
 
   const signInWithPassword = async (event: FormEvent<HTMLFormElement>) => {
@@ -219,13 +231,17 @@ export function MemberPortal({ mode }: { mode: ViewMode }) {
     setAuthBusy(false);
 
     if (error) {
-      setAuthFeedback({ type: "error", message: getAuthErrorMessage(error) });
-    } else {
-      setAuthFeedback({
-        type: "success",
-        message: "تم إرسال رابط تعيين كلمة المرور إلى بريدك الإلكتروني. تفقد صندوق الوارد أو الرسائل غير المرغوب فيها واضغط على الرابط لإكمال العملية.",
-      });
+      const message = error.message?.toLowerCase() || "";
+      if (error.status === 429 || error.code === "over_email_send_rate_limit" || message.includes("rate limit") || message.includes("rate_limit")) {
+        setAuthFeedback({ type: "error", message: "تم تجاوز عدد المحاولات، حاول بعد قليل" });
+        return;
+      }
     }
+
+    setAuthFeedback({
+      type: "success",
+      message: "إن كان بريدك مسجلاً لدينا فستصلك رسالة تحتوي على رابط الدخول.",
+    });
   };
 
   const updateUserPassword = async (event: FormEvent<HTMLFormElement>) => {
