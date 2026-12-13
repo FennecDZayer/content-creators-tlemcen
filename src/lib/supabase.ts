@@ -89,6 +89,30 @@ export type MemberWorkRow = {
   updated_at: string;
 };
 
+export type PublicNetworkCreatorRow = {
+  id: string;
+  full_name: string | null;
+  wilaya: string | null;
+  specialty: string | null;
+  notes: string | null;
+  portfolio_url: string | null;
+  created_at: string;
+};
+
+export type PublicMemberWorkRow = {
+  id: string;
+  thumbnail_url: string | null;
+  category: string;
+  is_featured: boolean;
+  creator_name: string;
+  creator_wilaya: string | null;
+  title: string;
+  competition_title: string | null;
+  description: string;
+  media_url: string;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -106,6 +130,10 @@ export type Database = {
         Insert: Omit<MemberWorkRow, "id" | "created_at" | "updated_at"> & { id?: string; created_at?: string; updated_at?: string };
         Update: Partial<MemberWorkRow>;
       };
+    };
+    Views: {
+      public_network_creators: { Row: PublicNetworkCreatorRow };
+      public_member_works: { Row: PublicMemberWorkRow };
     };
   };
 };

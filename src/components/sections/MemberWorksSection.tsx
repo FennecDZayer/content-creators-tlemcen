@@ -5,16 +5,16 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ExternalLink, MapPin, Play, Sparkles, Trophy, User, X } from "lucide-react";
 import { GlowCard, ScrollReveal } from "@/components/ui/MotionPrimitives";
-import { getSupabaseClient, type MemberWorkRow } from "@/lib/supabase";
+import { getSupabaseClient, type PublicMemberWorkRow } from "@/lib/supabase";
 import { WORK_CATEGORIES } from "@/lib/constants";
 
 const filterCategories = ["الكل", ...WORK_CATEGORIES];
 
 export function MemberWorksSection() {
-  const [works, setWorks] = useState<MemberWorkRow[]>([]);
+  const [works, setWorks] = useState<PublicMemberWorkRow[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>("الكل");
-  const [selected, setSelected] = useState<MemberWorkRow | null>(null);
+  const [selected, setSelected] = useState<PublicMemberWorkRow | null>(null);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -24,14 +24,14 @@ export function MemberWorksSection() {
     }
 
     supabase
-      .from("member_works")
-      .select("*")
+      .from("public_member_works")
+      .select("id,thumbnail_url,category,is_featured,creator_name,creator_wilaya,title,competition_title,description,media_url,created_at")
       .eq("status", "approved")
       .order("is_featured", { ascending: false })
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
         if (!error && data) {
-          setWorks(data as MemberWorkRow[]);
+          setWorks(data as PublicMemberWorkRow[]);
         }
         setLoaded(true);
       });

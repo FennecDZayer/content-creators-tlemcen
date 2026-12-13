@@ -5,16 +5,13 @@ import { ExternalLink, Search } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 import { GlowCard, ScrollReveal } from "@/components/ui/MotionPrimitives";
 
- type Creator = {
+type Creator = {
   id: string | number;
-  name?: string;
   full_name?: string;
   wilaya?: string;
   specialty?: string;
-  specialization?: string;
   notes?: string;
   portfolio_url?: string;
-  contact?: string;
 };
 
 const wilayas = [
@@ -28,9 +25,9 @@ const wilayas = [
 ];
 
 const placeholders: Creator[] = [
-  { id: "p1", name: "أمينة بن يوسف", wilaya: "13 - تلمسان", specialty: "صناعة فيديو وتوثيق", notes: "أبدع في التوثيق البصري للفعاليات الثقافية وصناعة قصص مجتمع إبداعي قريب من الشباب." },
-  { id: "p2", name: "يوسف قادري", wilaya: "31 - وهران", specialty: "مونتاج وصوتيات", notes: "مصمم ومحرر صوتي متخصص في البودكاست والمحتوى القصير الهادف والجذاب." },
-  { id: "p3", name: "لينا سعدي", wilaya: "16 - الجزائر", specialty: "تصميم هوية ومحتوى", notes: "تصنع هويات بصرية عربية معاصرة وتحول الأفكار إلى حملات رقمية واضحة ومؤثرة." },
+  { id: "p1", full_name: "أمينة بن يوسف", wilaya: "13 - تلمسان", specialty: "صناعة فيديو وتوثيق", notes: "أبدع في التوثيق البصري للفعاليات الثقافية وصناعة قصص مجتمع إبداعي قريب من الشباب." },
+  { id: "p2", full_name: "يوسف قادري", wilaya: "31 - وهران", specialty: "مونتاج وصوتيات", notes: "مصمم ومحرر صوتي متخصص في البودكاست والمحتوى القصير الهادف والجذاب." },
+  { id: "p3", full_name: "لينا سعدي", wilaya: "16 - الجزائر", specialty: "تصميم هوية ومحتوى", notes: "تصنع هويات بصرية عربية معاصرة وتحول الأفكار إلى حملات رقمية واضحة ومؤثرة." },
 ];
 
 export function NetworkSection() {
@@ -45,10 +42,9 @@ export function NetworkSection() {
 
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
     supabase
-      .from("submissions")
-      .select("*")
-      .eq("status", "approved")
-      .eq("request_type", "national_network")
+      .from("public_network_creators")
+      .select("id,full_name,wilaya,specialty,notes,portfolio_url,created_at")
+      .order("created_at", { ascending: false })
       .then(({ data, error }) => {
         if (!error && data && data.length > 0) setCreators(data as Creator[]);
       });
@@ -57,8 +53,8 @@ export function NetworkSection() {
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
     return creators.filter((creator) => {
-      const name = (creator.name || creator.full_name || "").toLowerCase();
-      const specialty = (creator.specialty || creator.specialization || "").toLowerCase();
+      const name = (creator.full_name || "").toLowerCase();
+      const specialty = (creator.specialty || "").toLowerCase();
       const matchesSearch = !query || name.includes(query) || specialty.includes(query);
       const matchesWilaya = wilaya === "الكل" || creator.wilaya?.includes(wilaya.split(" - ")[0]);
       return matchesSearch && matchesWilaya;
@@ -98,9 +94,8 @@ export function NetworkSection() {
 
         <ScrollReveal className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((creator) => {
-            const name = creator.name || creator.full_name || "مبدع وطني";
-            const specialty = creator.specialty || creator.specialization || "محتوى إبداعي";
-            const href = creator.portfolio_url || (creator.contact ? `mailto:${creator.contact}` : "#portfolio");
+            const name = creator.full_name || "مبدع وطني";
+            const specialty = creator.specialty || "محتوى إبداعي";
             return (
               <GlowCard key={creator.id} className="h-full p-6">
                 <div className="relative z-10">
@@ -117,15 +112,17 @@ export function NetworkSection() {
                   <p className="mt-4 min-h-24 text-sm leading-relaxed text-slate-300">
                     {creator.notes || "مبدع شغوف يشارك في بناء شبكة وطنية للمحتوى المسؤول والأثر الإيجابي."}
                   </p>
-                  <a
-                    href={href}
-                    target={creator.portfolio_url ? "_blank" : undefined}
-                    rel={creator.portfolio_url ? "noreferrer" : undefined}
-                    className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/25 px-4 py-3 text-sm font-bold text-[#F3D06B] transition-all duration-300 hover:border-[#F3D06B]/60 hover:bg-[#D4AF37]/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60"
-                  >
-                    تواصل / تصفح الأعمال
-                    <ExternalLink size={15} />
-                  </a>
+                  {creator.portfolio_url ? (
+                    <a
+                      href={creator.portfolio_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/25 px-4 py-3 text-sm font-bold text-[#F3D06B] transition-all duration-300 hover:border-[#F3D06B]/60 hover:bg-[#D4AF37]/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]/60"
+                    >
+                      تصفح الأعمال
+                      <ExternalLink size={15} />
+                    </a>
+                  ) : null}
                 </div>
               </GlowCard>
             );
