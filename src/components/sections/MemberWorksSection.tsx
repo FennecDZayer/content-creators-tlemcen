@@ -26,7 +26,6 @@ export function MemberWorksSection() {
     supabase
       .from("public_member_works")
       .select("id,thumbnail_url,category,is_featured,creator_name,creator_wilaya,title,competition_title,description,media_url,created_at")
-      .eq("status", "approved")
       .order("is_featured", { ascending: false })
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
