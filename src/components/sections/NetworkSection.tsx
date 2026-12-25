@@ -10,7 +10,6 @@ type Creator = {
   full_name?: string;
   wilaya?: string;
   specialty?: string;
-  notes?: string;
   portfolio_url?: string;
 };
 
@@ -25,9 +24,9 @@ const wilayas = [
 ];
 
 const placeholders: Creator[] = [
-  { id: "p1", full_name: "أمينة بن يوسف", wilaya: "13 - تلمسان", specialty: "صناعة فيديو وتوثيق", notes: "أبدع في التوثيق البصري للفعاليات الثقافية وصناعة قصص مجتمع إبداعي قريب من الشباب." },
-  { id: "p2", full_name: "يوسف قادري", wilaya: "31 - وهران", specialty: "مونتاج وصوتيات", notes: "مصمم ومحرر صوتي متخصص في البودكاست والمحتوى القصير الهادف والجذاب." },
-  { id: "p3", full_name: "لينا سعدي", wilaya: "16 - الجزائر", specialty: "تصميم هوية ومحتوى", notes: "تصنع هويات بصرية عربية معاصرة وتحول الأفكار إلى حملات رقمية واضحة ومؤثرة." },
+  { id: "p1", full_name: "أمينة بن يوسف", wilaya: "13 - تلمسان", specialty: "صناعة فيديو وتوثيق" },
+  { id: "p2", full_name: "يوسف قادري", wilaya: "31 - وهران", specialty: "مونتاج وصوتيات" },
+  { id: "p3", full_name: "لينا سعدي", wilaya: "16 - الجزائر", specialty: "تصميم هوية ومحتوى" },
 ];
 
 export function NetworkSection() {
@@ -42,8 +41,8 @@ export function NetworkSection() {
 
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
     supabase
-      .from("public_network_creators")
-      .select("id,full_name,wilaya,specialty,notes,portfolio_url,created_at")
+      .from("public_national_network")
+      .select("id,full_name,wilaya,specialty,portfolio_url,created_at")
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
         if (!error && data && data.length > 0) setCreators(data as Creator[]);
@@ -110,7 +109,7 @@ export function NetworkSection() {
                   <h3 className="mt-5 text-xl font-extrabold text-[#F8FAFC]">{name}</h3>
                   <p className="mt-2 text-sm font-semibold text-[#F3D06B]/85">{specialty}</p>
                   <p className="mt-4 min-h-24 text-sm leading-relaxed text-slate-300">
-                    {creator.notes || "مبدع شغوف يشارك في بناء شبكة وطنية للمحتوى المسؤول والأثر الإيجابي."}
+                    مبدع شغوف يشارك في بناء شبكة وطنية للمحتوى المسؤول والأثر الإيجابي.
                   </p>
                   {creator.portfolio_url ? (
                     <a

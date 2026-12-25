@@ -117,6 +117,15 @@ export type PublicNetworkCreatorRow = {
   created_at: string;
 };
 
+export type PublicNationalNetworkRow = {
+  id: string;
+  full_name: string | null;
+  wilaya: string | null;
+  specialty: string | null;
+  portfolio_url: string | null;
+  created_at: string;
+};
+
 export type PublicMemberWorkRow = {
   id: string;
   thumbnail_url: string | null;
@@ -167,6 +176,7 @@ export type Database = {
     };
     Views: {
       public_network_creators: { Row: PublicNetworkCreatorRow; Relationships: [] };
+      public_national_network: { Row: PublicNationalNetworkRow; Relationships: [] };
       public_member_works: { Row: PublicMemberWorkRow; Relationships: [] };
     };
     Functions: Record<string, never>;
