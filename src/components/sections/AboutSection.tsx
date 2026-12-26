@@ -30,6 +30,25 @@ const targets = [
 	"تقرير سنوي",
 ];
 
+const kawtherServices = [
+	"صناعة الفيديوهات الإشهارية للمؤسسات والمنتجات",
+	"تصميم وصناعة الدفاتر والمفكّرات المخصّصة",
+	"تصميم وصناعة البطاقات (الأعمال، الشكر، والهدايا)",
+	"تصميم وطباعة الملصقات بجميع أشكالها",
+	"تصميم وصناعة المجلات الاحترافية",
+];
+
+const kawtherWorks = [
+	{ src: "/images/kawther/work-10.jpg", alt: "عمل إبداعي من أعمال كوثر أسماء بديار" },
+	{ src: "/images/kawther/work-11.jpg", alt: "عمل إبداعي من أعمال كوثر أسماء بديار" },
+	{ src: "/images/kawther/work-2.JPG", alt: "عمل إبداعي من أعمال كوثر أسماء بديار" },
+	{ src: "/images/kawther/work-4.JPG", alt: "عمل إبداعي من أعمال كوثر أسماء بديار" },
+	{ src: "/images/kawther/work-5.jpg", alt: "عمل إبداعي من أعمال كوثر أسماء بديار" },
+	{ src: "/images/kawther/work-7.jpg", alt: "عمل إبداعي من أعمال كوثر أسماء بديار" },
+	{ src: "/images/kawther/work-8.jpg", alt: "عمل إبداعي من أعمال كوثر أسماء بديار" },
+	{ src: "/images/kawther/work-9.jpg", alt: "عمل إبداعي من أعمال كوثر أسماء بديار" },
+];
+
 const gallery = [
 	{ src: "/images/showcase-creative.jpg", alt: "لقطة من التخطيط والإنتاج الإبداعي لفريق نادي صُنّاع المحتوى", position: "object-center" },
 	{ src: "/images/showcase-heritage.jpg", alt: "عرض إبداع شبابي مستوحى من تراث تلمسان", position: "object-center" },
@@ -39,7 +58,10 @@ const gallery = [
 export function AboutSection() {
 	const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, direction: "rtl" });
 	const [lightboxIndex, setLightboxIndex] = useState(-1);
+	const [kawtherLightboxIndex, setKawtherLightboxIndex] = useState(-1);
 	const [leaderAvailable, setLeaderAvailable] = useState(true);
+	const [kawtherAvatarAvailable, setKawtherAvatarAvailable] = useState(true);
+	const [showKawtherWorks, setShowKawtherWorks] = useState(false);
 
 	useEffect(() => {
 		emblaApi?.reInit();
@@ -94,6 +116,86 @@ export function AboutSection() {
 						</div>
 					</div>
 				</ScrollReveal>
+
+				<GlowCard className="mx-auto mt-8 w-full max-w-7xl overflow-visible p-4">
+					<div dir="rtl" className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-12">
+						<div className="relative z-10 self-start rounded-2xl border border-[#D4AF37]/20 bg-[#071120]/45 p-5 sm:p-6 lg:col-span-4">
+							<div className="relative size-24 overflow-hidden rounded-2xl border border-[#D4AF37]/25 bg-[#071120] sm:size-32">
+								{kawtherAvatarAvailable ? (
+									<Image
+										src="/images/kawther/avatar.jpg"
+										alt="صورة كوثر أسماء بديار"
+										fill
+										sizes="(max-width: 640px) 96px, 128px"
+										className="object-cover"
+										onError={() => setKawtherAvatarAvailable(false)}
+									/>
+								) : (
+									<div className="grid h-full place-items-center bg-gradient-to-br from-[#D4AF37]/25 to-[#10B981]/15 text-3xl font-black text-[#F3D06B]">
+										ك
+									</div>
+								)}
+							</div>
+							<p className="mt-4 text-lg font-extrabold text-[#F8FAFC] sm:text-xl">كوثر أسماء بديار</p>
+							<p className="mt-1 text-sm font-bold leading-6 text-[#F3D06B]">مديرة الموقع ومنسّقة التواصل</p>
+							<span className="mt-4 inline-flex rounded-full border border-[#10B981]/25 bg-[#10B981]/10 px-3 py-1.5 text-xs font-bold text-emerald-200">
+								إشراف وتنسيق
+							</span>
+						</div>
+						<div className="relative z-10 lg:col-span-8">
+							<h3 className="text-xl font-extrabold text-[#F8FAFC] sm:text-2xl">الأعمال والخدمات الإبداعية</h3>
+							<ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+								{kawtherServices.map((service, index) => (
+									<li
+										key={service}
+										className={`flex items-start gap-3 rounded-xl border border-[#D4AF37]/15 bg-[#071120]/45 p-3 sm:p-4 ${index === kawtherServices.length - 1 ? "sm:col-span-2" : ""}`}
+									>
+										<span className="grid size-7 shrink-0 place-items-center rounded-lg border border-[#D4AF37]/20 bg-[#D4AF37]/10 text-xs font-bold text-[#F3D06B]">
+											{`0${index + 1}`}
+										</span>
+										<span className="text-sm leading-6 text-slate-200">{service}</span>
+									</li>
+								))}
+							</ul>
+							<button
+								type="button"
+								aria-expanded={showKawtherWorks}
+								aria-controls="kawther-works-gallery"
+								onClick={() => setShowKawtherWorks((isOpen) => !isOpen)}
+								className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-4 py-2 text-sm font-bold text-[#F3D06B] transition-colors hover:border-[#F3D06B]/70 hover:bg-[#D4AF37]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]"
+							>
+								{showKawtherWorks ? "إخفاء الأعمال" : "عرض الأعمال (8)"}
+							</button>
+							<div
+								id="kawther-works-gallery"
+								aria-hidden={!showKawtherWorks}
+								inert={!showKawtherWorks}
+								className={`overflow-hidden transition-[max-height,opacity] duration-500 ease-in-out ${showKawtherWorks ? "mt-6 max-h-[1200px] opacity-100" : "max-h-0 opacity-0"}`}
+							>
+								<h4 className="text-lg font-bold text-[#F8FAFC]">نماذج من الأعمال</h4>
+								<div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+									{kawtherWorks.map((work, index) => (
+										<button
+											key={work.src}
+											type="button"
+											onClick={() => setKawtherLightboxIndex(index)}
+											aria-label={`عرض ${work.alt}`}
+											className="group relative aspect-square overflow-hidden rounded-xl border border-[#D4AF37]/20 bg-[#071120]/55 transition-colors duration-300 hover:border-[#F3D06B]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]"
+										>
+											<Image
+												src={work.src}
+												alt={work.alt}
+												fill
+												sizes="(max-width: 640px) 42vw, (max-width: 1024px) 20vw, 14vw"
+												className="object-cover transition-transform duration-300 group-hover:scale-105"
+											/>
+										</button>
+									))}
+								</div>
+							</div>
+						</div>
+					</div>
+				</GlowCard>
 
 				<ScrollReveal className="mt-10 grid gap-5 md:grid-cols-3">
 					{[
@@ -216,6 +318,12 @@ export function AboutSection() {
 					close={() => setLightboxIndex(-1)}
 					index={lightboxIndex}
 					slides={gallery.map((item) => ({ src: item.src, alt: item.alt }))}
+				/>
+				<Lightbox
+					open={kawtherLightboxIndex >= 0}
+					close={() => setKawtherLightboxIndex(-1)}
+					index={kawtherLightboxIndex}
+					slides={kawtherWorks}
 				/>
 			</div>
 		</section>
